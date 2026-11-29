@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ヨルシカもう眠れずに" />
+  <meta name="theme-color" content="#080d19" />
+  <title>ヨルシカもう眠れずに | ヨルシカ</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=Noto+Serif+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #050914;
+      --bg-night: #111a31;
+      --card-navy: #1a2947;
+      --card-navy-dark: #101b33;
+      --silver-light: #dce7f3;
+      --gold-moon: #c6d5e5;
+      --gold-dim: #71849d;
+      --moon-text: #b9c9df;
+      --parchment: #e8edf2;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Serif JP', serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 50% 15%, rgba(35, 52, 95, 0.22) 0%, transparent 55%),
+        radial-gradient(circle at 80% 75%, rgba(230, 211, 167, 0.05) 0%, transparent 45%);
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-voyance {
+      font-family: 'Cormorant Garamond', 'Noto Serif JP', serif;
+      letter-spacing: 0.08em;
+    }
+
+    .font-serif-jp {
+      font-family: 'Noto Serif JP', 'Cormorant Garamond', serif;
+    }
+
+    /* Nocturne Card Frame */
+    .voyance-card {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(112, 143, 181, 0.13), transparent 55%),
+        linear-gradient(165deg, #182943 0%, #101d34 58%, #0a1223 100%);
+      box-shadow:
+        0 22px 55px rgba(0, 0, 0, 0.72),
+        inset 0 0 70px rgba(4, 9, 20, 0.62);
+      position: relative;
+      border: 1px solid rgba(174, 197, 220, 0.55);
+    }
+
+    .voyance-card-inner {
+      border: 1px solid rgba(226, 234, 248, 0.42);
+      position: relative;
+    }
+
+    .corner-ornament {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: var(--gold-moon);
+      pointer-events: none;
+    }
+    .corner-tl { top: 4px; left: 4px; border-top: 2px solid; border-left: 2px solid; }
+    .corner-tr { top: 4px; right: 4px; border-top: 2px solid; border-right: 2px solid; }
+    .corner-bl { bottom: 4px; left: 4px; border-bottom: 2px solid; border-left: 2px solid; }
+    .corner-br { bottom: 4px; right: 4px; border-bottom: 2px solid; border-right: 2px solid; }
+
+    /* Ribbon Banner */
+    .ribbon-banner {
+      background: linear-gradient(180deg, #0b1325 0%, #060b17 100%);
+      border: 1.5px solid var(--gold-moon);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 0 8px rgba(230, 211, 167, 0.22);
+      position: relative;
+    }
+    .ribbon-banner::before,
+    .ribbon-banner::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      width: 14px;
+      height: calc(100% - 2px);
+      background: #080f20;
+      border: 1px solid var(--gold-dim);
+      z-index: -1;
+    }
+    .ribbon-banner::before { left: -10px; transform: skewY(12deg); }
+    .ribbon-banner::after { right: -10px; transform: skewY(-12deg); }
+
+    /* Parchment X Share Button */
+    .parchment-btn {
+      background: linear-gradient(180deg, #f8f6f0 0%, #e7e2d6 100%);
+      color: #161d2b;
+      border: 2px solid #8294aa;
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.7),
+        inset 0 0 12px rgba(110, 120, 140, 0.18);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .parchment-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(255, 255, 255, 0.8);
+    }
+    .parchment-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .jacket-frame {
+      border: 2px solid rgba(196, 215, 234, 0.78);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      background: #0c162b;
+    }
+
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      background-image:
+        radial-gradient(1px 1px at 14% 19%, rgba(220,235,250,.8) 50%, transparent 100%),
+        radial-gradient(1px 1px at 82% 13%, rgba(220,235,250,.65) 50%, transparent 100%),
+        radial-gradient(1px 1px at 71% 68%, rgba(220,235,250,.55) 50%, transparent 100%),
+        radial-gradient(1px 1px at 24% 82%, rgba(220,235,250,.5) 50%, transparent 100%);
+      background-size: 310px 260px;
+      z-index: 0;
+    }
+    body > * { position: relative; z-index: 1; }
+    .voyance-card::before {
+      content: '';
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      top: -115px;
+      left: calc(50% - 95px);
+      border-radius: 50%;
+      background: rgba(174, 201, 229, 0.10);
+      filter: blur(34px);
+      pointer-events: none;
+    }
+
+    /* 夜の藍色を基調にした固定背景 */
+
+    @keyframes fadeUpReveal {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-reveal {
+      animation: fadeUpReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    .star-twinkle {
+      animation: twinkle 3.8s ease-in-out infinite;
+    }
+
+    /* Phone layout: keep the main action compact, but leave the content room to breathe. */
+    html { min-height: 100%; }
+    body {
+      min-height: 100svh;
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      gap: 0;
+    }
+    @media (max-height: 760px) {
+      .voyance-card-inner { padding-top: 16px !important; padding-bottom: 16px !important; }
+      .voyance-card-inner .ribbon-banner { margin-bottom: 11px !important; }
+      #state-undrawn { padding-top: 7px !important; padding-bottom: 7px !important; }
+      #state-undrawn .jacket-frame { width: 128px !important; height: 128px !important; margin-bottom: 11px !important; }
+      main > div:first-child { margin-bottom: 9px !important; }
+      main > div:last-child { margin-top: 9px !important; }
+      footer { margin-top: 9px !important; padding-top: 7px !important; }
+    }
+    @media (display-mode: standalone) {
+      body { min-height: 100dvh; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center px-3">
+
+  <!-- Top Utility Bar -->
+  <header class="w-full max-w-md flex items-center justify-between text-xs text-[#b9c9df]/85 mb-1 shrink-0">
+    <div class="flex items-center gap-1.5">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400" id="api-status-dot" title="楽曲データ状態"></span>
+      <span id="api-status-text" class="tracking-wide">公式データ読込中...</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="btn-open-history" type="button" class="px-2.5 py-1 rounded-full border border-[#c6d5e5]/40 bg-[#101b33]/85 hover:bg-[#192850] text-[#c6d5e5] transition cursor-pointer">
+        履歴
+      </button>
+      <button id="btn-open-help" type="button" class="px-2.5 py-1 rounded-full border border-[#c6d5e5]/40 bg-[#101b33]/85 hover:bg-[#192850] text-[#c6d5e5] transition cursor-pointer">
+        スマホ登録・設定
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="w-full max-w-md flex flex-col items-center my-0">
+    <!-- Voyance-style Title -->
+    <div class="text-center mb-2 select-none">
+      <p class="font-voyance text-xs sm:text-sm tracking-[0.35em] text-[#b9c9df]/85 mb-1">YORUSHIKA</p>
+      <h1 class="font-serif-jp text-xl sm:text-2xl font-semibold tracking-[0.10em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+        ヨルシカもう眠れずに
+      </h1>
+      <p class="font-serif-jp text-[10px] text-[#b9c9df]/75 mt-1 tracking-[0.18em]" id="today-date-label">----年--月--日</p>
+    </div>
+
+    <!-- Main Midnight Card -->
+    <section class="voyance-card w-full p-2 rounded-sm">
+      <div class="voyance-card-inner px-4 pt-4 pb-4 flex flex-col items-center text-center">
+        <span class="corner-ornament corner-tl"></span>
+        <span class="corner-ornament corner-tr"></span>
+        <span class="corner-ornament corner-bl"></span>
+        <span class="corner-ornament corner-br"></span>
+
+        <!-- Celestial SVG Accents -->
+        <svg class="absolute top-3 left-4 w-6 h-6 text-[#c6d5e5]/75 star-twinkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M12 2L13.8 9.2L21 11L13.8 12.8L12 20L10.2 12.8L3 11L10.2 9.2L12 2Z" />
+        </svg>
+        <svg class="absolute top-3 right-5 w-5 h-5 text-[#c6d5e5]/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+
+        <!-- Ribbon Banner -->
+        <div class="ribbon-banner px-5 py-1 mb-3 z-10">
+          <span class="font-serif-jp text-sm sm:text-base tracking-[0.18em] text-[#c6d5e5]" id="banner-text">
+            今日のおすすめの1曲
+          </span>
+        </div>
+
+        <!-- STATE 1: Ready to Draw (Before Today's Draw) -->
+        <div id="state-undrawn" class="w-full flex flex-col items-center py-2 hidden">
+          <div class="w-32 h-32 sm:w-40 sm:h-40 jacket-frame flex flex-col items-center justify-center p-4 mb-3 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-[#1a2b49] via-[#0d142b] to-[#050a16]"></div>
+            <svg class="w-12 h-12 text-[#c6d5e5]/85 relative z-10 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              <circle cx="17" cy="6" r="1" fill="currentColor" />
+            </svg>
+            <p class="font-voyance text-xs text-[#c6d5e5]/90 tracking-widest relative z-10">ヨルシカもう眠れずに</p>
+          </div>
+          <button id="btn-draw-song" type="button" class="px-7 py-2.5 rounded-sm bg-gradient-to-b from-[#c6d5e5] to-[#bda268] text-[#080d19] font-serif-jp font-semibold text-sm tracking-widest shadow-lg hover:brightness-105 active:scale-[0.98] transition cursor-pointer">
+            今日の曲を引く
+          </button>
+        </div>
+
+        <!-- STATE 2: Drawn Song Display -->
+        <div id="state-drawn" class="w-full flex flex-col items-center hidden animate-reveal">
+          <!-- Album Artwork -->
+          <div class="w-40 h-40 sm:w-48 sm:h-48 jacket-frame mb-3 overflow-hidden relative">
+            <img id="song-artwork" src="" alt="アルバムジャケット" class="w-full h-full object-cover" />
+            <div id="artwork-fallback" class="hidden w-full h-full bg-gradient-to-b from-[#203454] via-[#14223c] to-[#080f1d] flex flex-col items-center justify-center p-4 text-center">
+              <svg class="w-14 h-14 text-[#c6d5e5]/80 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <span class="font-serif-jp text-xs text-[#c6d5e5]" id="fallback-album-label">ヨルシカ</span>
+            </div>
+          </div>
+
+          <!-- Song Title & Album -->
+          <h2 id="song-title" class="font-serif-jp text-xl sm:text-2xl font-semibold text-white tracking-wide mb-1.5 px-2">
+            ---
+          </h2>
+          <p id="song-album" class="font-serif-jp text-xs text-[#c6d5e5]/85 tracking-wider mb-2">
+            ---
+          </p>
+          <p id="lyrics-bookmark-badge" class="hidden font-serif-jp text-xs text-amber-200/90 tracking-wider mb-2">🔖 歌詞の栞が挟まっている</p>
+          <p id="mv-badge" class="hidden font-serif-jp text-xs text-rose-200/90 tracking-wider mb-2">▶ 公式MVがある1曲</p>
+          <!-- Fixed Bedtime Message -->
+          <p id="song-message" class="hidden font-serif-jp text-sm sm:text-base text-[#b9c9df] leading-relaxed mb-3 px-2"></p>
+
+          <!-- Audio Preview & Music Service Links -->
+          <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+            <button id="btn-preview-toggle" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#c6d5e5]/50 bg-[#0b162b]/80 hover:bg-[#1a2947] text-xs text-[#c6d5e5] transition cursor-pointer">
+              <span id="preview-icon">▶</span>
+              <span id="preview-label">30秒試聴</span>
+            </button>
+            <a id="link-apple-music" href="https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#c6d5e5]/40 bg-[#0b162b]/60 hover:bg-[#1a2947] text-xs text-[#dce7f3] transition">
+              <span>♪ Apple Music</span>
+            </a>
+            <a id="link-official-lyrics" href="https://yorushika.com/lyrics/" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-amber-200/60 bg-[#2a2113]/70 hover:bg-[#3a2d16] text-xs text-amber-100 transition">
+              <span id="lyrics-btn-label">📖 公式歌詞を読む</span>
+            </a>
+            <a id="link-official-mv" href="https://www.youtube.com/@nbuna" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-rose-200/50 bg-[#2b1215]/70 hover:bg-[#3d1a1e] text-xs text-rose-100 transition">
+              <span id="mv-btn-label">▶ MVを見る</span>
+            </a>
+          </div>
+          <audio id="audio-player" preload="none"></audio>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- X Share Button & Actions -->
+    <div id="share-section" class="w-full flex flex-col items-center mt-3 gap-2 hidden">
+      <button id="btn-share-x" type="button" class="parchment-btn w-full max-w-[340px] py-3 px-4 rounded-sm flex items-center justify-center gap-2 font-serif-jp text-xs sm:text-sm font-medium tracking-wide cursor-pointer whitespace-nowrap">
+        <span class="text-base font-bold leading-none">𝕏</span>
+        <span>今日のおすすめの1曲を、誰かにそっと</span>
+      </button>
+
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-[#b9c9df]/75">
+        <button id="btn-copy-post" type="button" class="hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
+          今日の曲をコピー
+        </button>
+        <button id="btn-copy-image" type="button" class="hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
+          画像をコピー
+        </button>
+        <button id="btn-save-image" type="button" class="hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
+          画像を保存
+        </button>
+        <button id="btn-open-x" type="button" class="hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
+          Xを開く
+        </button>
+      </div>
+      <p id="pc-share-note" class="hidden max-w-[340px] text-center text-[11px] leading-relaxed text-[#b9c9df]/80">
+        💻 PCでは、Xの投稿画面に画像が自動で付きません。「画像をコピー」→「Xを開く」の順に進んで、投稿欄に貼り付け（Ctrl+V）すると、画像付きで投稿できます。
+      </p>
+    </div>
+
+    <!-- 24:00 Reset Countdown -->
+    <div class="mt-2 text-center">
+      <p class="text-[11px] text-[#b9c9df]/70 tracking-wider font-serif-jp">
+        毎日0:00に今日の曲が更新 ｜ 次の更新まで <span id="countdown-timer" class="font-mono text-[#c6d5e5]">--:--:--</span>
+      </p>
+    </div>
+  </main>
+
+  <footer class="w-full max-w-md text-center mt-2 pt-2 border-t border-[#c6d5e5]/15 text-[10px] text-[#b9c9df]/50 leading-relaxed">
+    楽曲・ジャケット・試聴データ：Apple Music / iTunes 公式データ。歌詞の引用・自動生成は行いません。
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#101b33] border border-[#c6d5e5] text-[#c6d5e5] text-xs px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    コピーしました
+  </div>
+
+  <!-- History Modal -->
+  <div id="modal-history" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-40">
+    <div class="voyance-card w-full max-w-md rounded-sm p-1.5 max-h-[82vh] flex flex-col">
+      <div class="voyance-card-inner p-5 flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between mb-4 border-b border-[#c6d5e5]/30 pb-2.5">
+          <h3 class="font-serif-jp text-base text-[#c6d5e5] tracking-wider">夜の栞</h3>
+          <button id="btn-close-history" type="button" class="text-[#b9c9df] hover:text-white text-lg px-2 cursor-pointer">✕</button>
+        </div>
+        <p id="history-lyrics-count" class="text-[11px] text-amber-200/85 mb-1"></p>
+        <p id="history-mv-count" class="text-[11px] text-rose-200/85 mb-3"></p>
+        <div id="history-list" class="overflow-y-auto space-y-2.5 pr-1 text-left max-h-[55vh]">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & Settings Modal -->
+  <div id="modal-help" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-40">
+    <div class="voyance-card w-full max-w-md rounded-sm p-1.5 max-h-[85vh] flex flex-col">
+      <div class="voyance-card-inner p-5 overflow-y-auto text-left space-y-4 text-xs leading-relaxed text-[#dce7f3]">
+        <div class="flex items-center justify-between border-b border-[#c6d5e5]/30 pb-2.5">
+          <h3 class="font-serif-jp text-base text-[#c6d5e5] tracking-wider">夜の設定・スマホ登録</h3>
+          <button id="btn-close-help" type="button" class="text-[#b9c9df] hover:text-white text-lg px-2 cursor-pointer">✕</button>
+        </div>
+
+        <!-- Custom Fixed One-liner Setting -->
+        <div class="space-y-2 pb-3 border-b border-[#c6d5e5]/25">
+          <h4 class="font-semibold text-[#c6d5e5]">🌙 曲に添える一言</h4>
+          <p class="text-[11px] text-[#b9c9df]/80">入力した文章は曲の下とX投稿に表示されます。空欄なら何も追加されません。</p>
+          <input id="input-fixed-message" type="text" maxlength="60" class="w-full px-3 py-2 rounded bg-[#080f20] border border-[#c6d5e5]/40 text-white text-xs focus:outline-none focus:border-[#c6d5e5]" placeholder="好きな一言を入力（任意）" />
+          <div class="flex items-center gap-2">
+            <button id="btn-save-message" type="button" class="px-3 py-1.5 rounded bg-[#c6d5e5] text-[#080d19] font-semibold text-xs hover:brightness-105 cursor-pointer">
+              この一言を添える
+            </button>
+            <button id="btn-reset-message" type="button" class="px-3 py-1.5 rounded border border-[#c6d5e5]/40 text-[#b9c9df] text-xs hover:bg-[#1a2947] cursor-pointer">
+              空欄にする
+            </button>
+          </div>
+        </div>
+
+        <!-- Public App URL Setting (used in X posts, not the Apple Music URL) -->
+        <div class="space-y-2 pb-3 border-b border-[#c6d5e5]/25">
+          <h4 class="font-semibold text-[#c6d5e5]">🔗 X投稿に入れる公開URL</h4>
+          <p class="text-[11px] text-[#b9c9df]/80">公開先を移した時だけ、ここに新しいURLを保存してください。X投稿とコピーにはApple MusicのURLではなく、この公開URLが入ります。投稿を見た人もここから今日の曲を引けます。空欄なら、今開いているページのURL（ファイルで開いた場合は公開中のGitHub PagesのURL）を自動で使います。</p>
+          <input id="input-public-url" type="url" inputmode="url" class="w-full px-3 py-2 rounded bg-[#080f20] border border-[#c6d5e5]/40 text-white text-xs focus:outline-none focus:border-[#c6d5e5]" placeholder="https://mukudori2026.github.io/yorushika_today_song/" />
+          <div class="flex items-center gap-2">
+            <button id="btn-save-public-url" type="button" class="px-3 py-1.5 rounded bg-[#c6d5e5] text-[#080d19] font-semibold text-xs hover:brightness-105 cursor-pointer">
+              このURLを保存
+            </button>
+            <button id="btn-reset-public-url" type="button" class="px-3 py-1.5 rounded border border-[#c6d5e5]/40 text-[#b9c9df] text-xs hover:bg-[#1a2947] cursor-pointer">
+              自動に戻す
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-sm border border-[#c6d5e5]/20 bg-[#080f20]/60 p-3 text-[11px] text-[#b9c9df]/85">
+          <p>楽曲・ジャケット・試聴データはAppleの公式カタログから取得します。歌詞の取得や自動引用は行いません。公式歌詞・公式MVがある曲では、各公式ページへのリンクボタンが表示されます（リンクのみで、歌詞本文や映像の取り込みは行いません）。</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="font-semibold text-[#c6d5e5]">📱 スマホのホーム画面に入れる方法</h4>
+          <p><strong>Android (Chrome):</strong> <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer" class="underline text-[#c6d5e5]">Netlify Drop</a> などで公開したURLを開き、右上「⋮」→「ホーム画面に追加」をタップしてください。</p>
+          <p><strong>iPhone (Safari):</strong> 画面下の「共有（□↑）」→「ホーム画面に追加」でアプリのように使えます。</p>
+        </div>
+
+        <div class="pt-2 border-t border-[#c6d5e5]/30 flex items-center justify-between">
+          <span class="text-[#b9c9df]/80">動作確認用に今日の抽選をリセット：</span>
+          <button id="btn-test-reset" type="button" class="px-3 py-1.5 rounded border border-[#c6d5e5]/60 bg-[#101b33] hover:bg-[#192850] text-[#c6d5e5] transition cursor-pointer">
+            リセットする
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_DAILY_KEY = 'yorushika_night_daily_v1';
+      const STORAGE_HISTORY_KEY = 'yorushika_night_history_v1';
+      const STORAGE_FIXED_MSG_KEY = 'yorushika_night_fixed_msg_v1';
+      const STORAGE_PUBLIC_URL_KEY = 'yorushika_night_public_url_v1';
+      const STORAGE_LYRICS_READ_KEY = 'yorushika_night_lyrics_read_v1';
+      const STORAGE_MV_WATCHED_KEY = 'yorushika_night_mv_watched_v1';
+
+      // 公式歌詞の対応表：曲名 -> https://yorushika.com/lyrics/detail/{番号}/
+      // 歌詞本文は取り込まない。番号だけを公式サイトで1曲ずつ確認して登録する。
+      // ここに無い曲（インスト曲、未公開曲、未登録曲）は「歌詞の栞」が出ない。
+      const LYRICS_MAP = {
+        '雲を抜け風下へ私だけ': 85,
+        'あぶく': 84,
+        'ポスト春': 83,
+        '櫂': 82,
+        '千鳥': 81,
+        '啄木鳥': 80,
+        'うめき': 79,
+        '火葬': 78,
+        '魔性': 77,
+        '花も騒めく': 76,
+        '雲になる': 75,
+        '茜': 74,
+        'プレイシック': 73,
+        '修羅': 72,
+        '火星人': 71,
+        'へび': 70,
+        '太陽': 69,
+        'アポリア': 68,
+        '忘れてください': 67,
+        'ルバート': 66,
+        '晴る': 65,
+        '斜陽': 64,
+        '月光浴': 63,
+        'テレパス': 62,
+        '第一夜': 61,
+        'アルジャーノン': 60,
+        '左右盲': 59,
+        'いさな': 58,
+        'さよならモルテン': 57,
+        '老人と海': 56,
+        '靴の花火 (Re-Recording)': 55,
+        '又三郎': 54,
+        'パドドゥ': 53,
+        '451': 52,
+        '月に吠える': 51,
+        '雪国': 50,
+        'チノカテ': 49,
+        'ブレーメン': 48,
+        '都落ち': 47,
+        '夏の肖像': 46,
+        '嘘月': 45,
+        '風を食む': 44,
+        '春泥棒': 43,
+        '強盗と花束': 42,
+        '花に亡霊': 41,
+        '夜行': 40,
+        '逃亡': 39,
+        '思想犯': 38,
+        '盗作': 37,
+        '花人局': 36,
+        'レプリカント': 35,
+        '爆弾魔 (Re-Recording)': 34,
+        '春ひさぎ': 33,
+        '昼鳶': 32,
+        'ノーチラス': 31,
+        'エイミー': 30,
+        '声': 29,
+        '心に穴が空いた': 28,
+        '歩く': 27,
+        '雨晴るる': 26,
+        '神様のダンス': 25,
+        '雨とカプチーノ': 24,
+        '夕凪、某、花惑い': 23,
+        '憂一乗': 22,
+        'だから僕は音楽を辞めた': 21,
+        'エルマ': 20,
+        'パレード': 19,
+        '夜紛い': 18,
+        '五月は花緑青の窓辺から': 17,
+        '六月は雨上がりの街を書く': 16,
+        '踊ろうぜ': 15,
+        '詩書きとコーヒー': 14,
+        '八月、某、月明かり': 13,
+        '藍二乗': 12,
+        '冬眠': 11,
+        'ただ君に晴れ': 10,
+        '準透明少年': 9,
+        'ヒッチコック': 8,
+        '爆弾魔': 7,
+        '負け犬にアンコールはいらない': 6,
+        '雲と幽霊': 5,
+        '靴の花火': 4,
+        'あの夏に咲け': 3,
+        '言って。': 2,
+        'カトレア': 1
+      };
+      const YORUSHIKA_ITUNES_ID = '1250709916';
+
+      const FALLBACK_SONGS = [
+        { trackId: 'yr_1', trackName: '春泥棒', collectionName: '春泥棒 - Single', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_2', trackName: 'だから僕は音楽を辞めた', collectionName: 'だから僕は音楽を辞めた', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_3', trackName: 'エルマ', collectionName: 'エルマ', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_4', trackName: '盗作', collectionName: '盗作', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_5', trackName: '都落ち', collectionName: '幻燈', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_6', trackName: 'ブレーメン', collectionName: '幻燈', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_7', trackName: 'チノカテ', collectionName: '幻燈', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_8', trackName: '月に吠える', collectionName: '幻燈', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_9', trackName: '第一夜', collectionName: '幻燈', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_10', trackName: 'レプリカント', collectionName: '盗作', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_11', trackName: '昼鳶', collectionName: '盗作', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_12', trackName: '雲を抜け風下へ私だけ', collectionName: '雲を抜け風下へ私だけ - Single', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_13', trackName: 'あぶく', collectionName: 'あぶく - Single', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_14', trackName: '茜', collectionName: '茜 - Single', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_15', trackName: 'プレイシック', collectionName: 'プレイシック - Single', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_16', trackName: 'DARMA GRAND PRIX', collectionName: 'DARMA GRAND PRIX - Single', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_17', trackName: '修羅', collectionName: '修羅 - Single', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' },
+        { trackId: 'yr_18', trackName: '火星人', collectionName: '火星人 - Single', artworkUrl: '', trackViewUrl: 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916', previewUrl: '' }
+      ];
+
+      let catalogSongs = [...FALLBACK_SONGS];
+      let currentDailyRecord = null;
+      let isPlayingPreview = false;
+
+      function safeGetStorage(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      function safeRemoveStorage(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      function getFixedMessage() {
+        const saved = safeGetStorage(STORAGE_FIXED_MSG_KEY);
+        return (typeof saved === 'string') ? saved.trim() : '';
+      }
+
+      function getSavedPublicUrl() {
+        const saved = safeGetStorage(STORAGE_PUBLIC_URL_KEY);
+        return (typeof saved === 'string') ? saved.trim() : '';
+      }
+
+      const DEFAULT_PUBLIC_URL = 'https://mukudori2026.github.io/yorushika_today_song/';
+
+      // URL that goes into X posts / copied text: the page where others can
+      // draw their own song of the day. Never the Apple Music track URL.
+      // Priority: URL saved in settings > URL of the page currently open
+      // (when served over http/https) > the canonical GitHub Pages URL,
+      // so posts made from a local file preview still link to the live page.
+      function getPublicAppUrl() {
+        const saved = getSavedPublicUrl();
+        if (saved) return saved;
+        if (window.location && /^https?:$/.test(window.location.protocol)) {
+          return window.location.origin + window.location.pathname;
+        }
+        return DEFAULT_PUBLIC_URL;
+      }
+
+      function normalizeSongTitle(title) {
+        return (title || '').trim().replace(/\s+/g, '');
+      }
+
+      function getLyricsId(song) {
+        if (!song || !song.trackName) return null;
+        if (Object.prototype.hasOwnProperty.call(LYRICS_MAP, song.trackName)) {
+          return LYRICS_MAP[song.trackName];
+        }
+        const norm = normalizeSongTitle(song.trackName);
+        for (const key of Object.keys(LYRICS_MAP)) {
+          if (normalizeSongTitle(key) === norm) return LYRICS_MAP[key];
+        }
+        // 「◯◯ (Re-Recording)」のように版違いの表記は、対応表に専用エントリが
+        // 無い場合に限り、元の曲名の歌詞ページへ寄せる（専用エントリがある
+        // 「爆弾魔 (Re-Recording)」などは上の完全一致で先に決まる）。
+        const baseTitle = song.trackName.replace(/\s*\((?:Re-Recording|Remastered|Remaster)\)\s*$/i, '');
+        if (baseTitle !== song.trackName) {
+          return getLyricsId({ trackName: baseTitle });
+        }
+        return null;
+      }
+
+      // 公式YouTubeチャンネル（ヨルシカ / n-buna Official）のMV対応表。
+      // 曲名 → YouTube動画ID。タイトルに (OFFICIAL VIDEO) / (Music Video) 等が付いたMVだけを収録し、
+      // アルバムトレーラー・ライブ映像・クロスフェードは対象外。英語タイトルのMVは日本語の曲名に紐付けた。
+      const MV_MAP = {
+        '雲を抜け風下へ私だけ':'J5-NUv2fNtk', 'あぶく':'OHAjc-ayhus', '茜':'VD_ztcqWBAY', '櫂':'SIwfXPESJ8k',
+        '千鳥':'t75qlQPXJGw', '八月、某、月明かり':'Vs5NViM8TSY', '修羅':'h4F-q-R67H0', '火星人':'OLRbIc8KZ_8',
+        'へび':'sf0QFJTvOLM', '太陽':'Qgj3xHRlGr8', 'アポリア':'fhTFysCtF6g', '忘れてください':'J_DE2d1F9wU',
+        '晴る':'CkvWJNt77mU', '月光浴':'wUzvF5xm2C0', '第一夜':'-R8UiY_44Y0', '斜陽':'bqigIHMComE',
+        '都落ち':'pHdJmDFYqTU', 'アルジャーノン':'_9_rUFrgLI8', '451':'RmYdZZLOYA8', 'テレパス':'LTeROfwwtnA',
+        'チノカテ':'Fq55MMfHoJg', '左右盲':'1IlTeOMCNJU', 'ブレーメン':'oy6MDr6I6rM', '月に吠える':'wCN9WliV-ew',
+        '又三郎':'siNFnlqtd8M', '春泥棒':'Sw1Flgub9s8', '風を食む':'GVrRXhS0mLs', '盗作':'CS4f3jawFxY',
+        '思想犯':'ENcnYh79dUY', '春ひさぎ':'F3cXxqgbx9Y', '花に亡霊':'9lVPAWLWtWc', '夜行':'MH5noJJfqDY',
+        'ノーチラス':'j83OVgv6woA', '雨とカプチーノ':'PWbRleMGagU', '心に穴が空いた':'DlyG6MAKUOA', 'だから僕は音楽を辞めた':'KTZ-y85Erus',
+        'パレード':'ry3Tupx4BL4', '藍二乗':'4MoRLTAJY_0', '雲と幽霊':'JJaCwW4HyVs', 'ただ君に晴れ':'-VKIqrvVOpo',
+        'ヒッチコック':'t7MBzMP4OzY', '準透明少年':'9ypEFXTakV8', '言って。':'F64yFFnZfkI', '靴の花火':'BCt9lS_Uv_Y',
+      };
+
+      function getLyricsUrl(song) {
+        const id = getLyricsId(song);
+        return id ? `https://yorushika.com/lyrics/detail/${id}/` : '';
+      }
+
+      // 対応表（歌詞・MV共通）の照合：完全一致 → 空白を除いた表記ゆれ → 版違いサフィックスを外して再照合
+      function resolveMapValue(map, trackName) {
+        if (!trackName) return null;
+        if (Object.prototype.hasOwnProperty.call(map, trackName)) {
+          return map[trackName];
+        }
+        const norm = normalizeSongTitle(trackName);
+        for (const key of Object.keys(map)) {
+          if (normalizeSongTitle(key) === norm) return map[key];
+        }
+        const baseTitle = trackName.replace(/\s*\((?:Re-Recording|Remastered|Remaster)\)\s*$/i, '');
+        if (baseTitle !== trackName) {
+          return resolveMapValue(map, baseTitle);
+        }
+        return null;
+      }
+
+      function getMvUrl(song) {
+        if (!song || !song.trackName) return '';
+        const videoId = resolveMapValue(MV_MAP, song.trackName);
+        return videoId ? `https://www.youtube.com/watch?v=${videoId}` : '';
+      }
+
+      function getMvWatchedSet() {
+        const saved = safeGetStorage(STORAGE_MV_WATCHED_KEY);
+        return new Set(Array.isArray(saved) ? saved : []);
+      }
+
+      function markMvWatched(trackName) {
+        if (!trackName) return;
+        const watchedSet = getMvWatchedSet();
+        watchedSet.add(trackName);
+        safeSetStorage(STORAGE_MV_WATCHED_KEY, [...watchedSet]);
+      }
+
+      function getLyricsReadSet() {
+        const saved = safeGetStorage(STORAGE_LYRICS_READ_KEY);
+        return new Set(Array.isArray(saved) ? saved : []);
+      }
+
+      function markLyricsRead(trackName) {
+        if (!trackName) return;
+        const readSet = getLyricsReadSet();
+        readSet.add(trackName);
+        safeSetStorage(STORAGE_LYRICS_READ_KEY, [...readSet]);
+      }
+
+      function getLocalDateKey() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatJapaneseDate(dateKey) {
+        const [y, m, d] = dateKey.split('-');
+        return `${y}年${Number(m)}月${Number(d)}日`;
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+        setTimeout(() => {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      function fetchViaJsonp(url) {
+        return new Promise((resolve, reject) => {
+          const cbName = 'itunesYrCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+          const script = document.createElement('script');
+          const timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('JSONP timeout'));
+          }, 8000);
+
+          function cleanup() {
+            clearTimeout(timer);
+            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+
+          window[cbName] = function (data) {
+            cleanup();
+            resolve(data);
+          };
+
+          script.onerror = function () {
+            cleanup();
+            reject(new Error('JSONP script error'));
+          };
+
+          script.src = url + '&callback=' + cbName;
+          document.head.appendChild(script);
+        });
+      }
+
+      async function loadOfficialCatalog() {
+        const dot = document.getElementById('api-status-dot');
+        const statusText = document.getElementById('api-status-text');
+        const url = `https://itunes.apple.com/lookup?id=${YORUSHIKA_ITUNES_ID}&entity=song&country=jp&limit=200`;
+
+        let data = null;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          data = await res.json();
+        } catch (fetchErr) {
+          try {
+            data = await fetchViaJsonp(url);
+          } catch (jsonpErr) {
+            data = null;
+          }
+        }
+
+        const tracks = data && Array.isArray(data.results)
+          ? data.results.filter(item => item.wrapperType === 'track' && item.kind === 'song' && item.trackName)
+          : [];
+
+        if (tracks.length > 0) {
+          const seen = new Set();
+          const cleaned = [];
+          for (const t of tracks) {
+            const norm = t.trackName.trim();
+            if (!seen.has(norm)) {
+              seen.add(norm);
+              cleaned.push({
+                trackId: String(t.trackId),
+                trackName: t.trackName,
+                collectionName: t.collectionName || 'ヨルシカ',
+                artworkUrl: (t.artworkUrl100 || '').replace('100x100bb', '600x600bb'),
+                trackViewUrl: t.trackViewUrl || 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916',
+                previewUrl: t.previewUrl || ''
+              });
+            }
+          }
+          catalogSongs = cleaned;
+          dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
+          statusText.textContent = `Apple Music 公式連携 (${catalogSongs.length}曲)`;
+
+          if (currentDailyRecord && currentDailyRecord.song && !currentDailyRecord.song.artworkUrl) {
+            const matched = catalogSongs.find(s => s.trackName === currentDailyRecord.song.trackName);
+            if (matched) {
+              currentDailyRecord.song = matched;
+              safeSetStorage(STORAGE_DAILY_KEY, currentDailyRecord);
+              showDrawnView(currentDailyRecord);
+            }
+          }
+          return;
+        }
+
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400';
+        statusText.textContent = `オフライン収録リスト (${catalogSongs.length}曲)`;
+      }
+
+      function renderDailyState() {
+        const todayKey = getLocalDateKey();
+        document.getElementById('today-date-label').textContent = formatJapaneseDate(todayKey);
+
+        const saved = safeGetStorage(STORAGE_DAILY_KEY);
+        if (saved && saved.date === todayKey && saved.song) {
+          currentDailyRecord = saved;
+          showDrawnView(saved);
+        } else {
+          currentDailyRecord = null;
+          showUndrawnView();
+        }
+      }
+
+      function showUndrawnView() {
+        stopPreview();
+        document.getElementById('state-undrawn').classList.remove('hidden');
+        document.getElementById('state-drawn').classList.add('hidden');
+        document.getElementById('share-section').classList.add('hidden');
+        document.getElementById('banner-text').textContent = '今日のおすすめの1曲';
+      }
+
+      // 画像付き共有シートが使える環境かどうか（スマホは概ね対応、PCは非対応が多い）。
+      // 使えない環境でのみ、PC向けの案内文（pc-share-note）を表示する。
+      function canShareArtworkFile() {
+        try {
+          if (!(navigator.share && navigator.canShare && window.File)) return false;
+          const dummy = new File([''], 'check.png', { type: 'image/png' });
+          return !!navigator.canShare({ files: [dummy] });
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function updatePcShareNote() {
+        const note = document.getElementById('pc-share-note');
+        if (note) note.classList.toggle('hidden', canShareArtworkFile());
+      }
+
+      function showDrawnView(record) {
+        const song = record.song;
+        document.getElementById('state-undrawn').classList.add('hidden');
+        document.getElementById('state-drawn').classList.remove('hidden');
+        document.getElementById('share-section').classList.remove('hidden');
+        updatePcShareNote();
+
+        document.getElementById('song-title').textContent = song.trackName;
+        document.getElementById('song-album').textContent = song.collectionName;
+        const message = getFixedMessage();
+        const messageEl = document.getElementById('song-message');
+        messageEl.textContent = message;
+        messageEl.classList.toggle('hidden', !message);
+        document.getElementById('link-apple-music').href = song.trackViewUrl || 'https://music.apple.com/jp/artist/%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB/1250709916';
+
+        // 歌詞の栞：公式歌詞とマッチした曲だけ、リボン・バッジ・歌詞ボタンを出す
+        const lyricsUrl = getLyricsUrl(song);
+        const lyricsBtn = document.getElementById('link-official-lyrics');
+        const lyricsBadge = document.getElementById('lyrics-bookmark-badge');
+        if (lyricsUrl) {
+          document.getElementById('banner-text').textContent = '歌詞の栞が挟まった1曲';
+          lyricsBtn.href = lyricsUrl;
+          lyricsBtn.classList.remove('hidden');
+          lyricsBadge.classList.remove('hidden');
+          document.getElementById('lyrics-btn-label').textContent = getLyricsReadSet().has(song.trackName)
+            ? '📖 公式歌詞を読む（読んだ）'
+            : '📖 公式歌詞を読む';
+        } else {
+          document.getElementById('banner-text').textContent = '今日のおすすめの1曲';
+          lyricsBtn.classList.add('hidden');
+          lyricsBadge.classList.add('hidden');
+        }
+
+        // 公式MV：MVがある曲だけ、MVボタンとバッジを出す（トレーラー等は対象外）
+        const mvUrl = getMvUrl(song);
+        const mvBtn = document.getElementById('link-official-mv');
+        const mvBadge = document.getElementById('mv-badge');
+        if (mvUrl) {
+          mvBtn.href = mvUrl;
+          mvBtn.classList.remove('hidden');
+          mvBadge.classList.remove('hidden');
+          document.getElementById('mv-btn-label').textContent = getMvWatchedSet().has(song.trackName)
+            ? '▶ MVを見る（見た）'
+            : '▶ MVを見る';
+        } else {
+          mvBtn.classList.add('hidden');
+          mvBadge.classList.add('hidden');
+        }
+
+        const imgEl = document.getElementById('song-artwork');
+        const fallbackEl = document.getElementById('artwork-fallback');
+        document.getElementById('fallback-album-label').textContent = song.collectionName;
+
+        if (song.artworkUrl) {
+          imgEl.src = song.artworkUrl;
+          imgEl.classList.remove('hidden');
+          fallbackEl.classList.add('hidden');
+          imgEl.onerror = () => {
+            imgEl.classList.add('hidden');
+            fallbackEl.classList.remove('hidden');
+          };
+        } else {
+          imgEl.classList.add('hidden');
+          fallbackEl.classList.remove('hidden');
+        }
+
+        const previewBtn = document.getElementById('btn-preview-toggle');
+        const audio = document.getElementById('audio-player');
+        stopPreview();
+        if (song.previewUrl) {
+          audio.src = song.previewUrl;
+          previewBtn.classList.remove('hidden');
+        } else {
+          audio.removeAttribute('src');
+          previewBtn.classList.add('hidden');
+        }
+      }
+
+      function drawTodaySong() {
+        const todayKey = getLocalDateKey();
+        const history = safeGetStorage(STORAGE_HISTORY_KEY) || [];
+        const recentNames = new Set(history.slice(0, 7).map(h => h.song.trackName));
+
+        let pool = catalogSongs.filter(s => !recentNames.has(s.trackName));
+        if (pool.length === 0) pool = catalogSongs;
+
+        const chosenSong = pool[Math.floor(Math.random() * pool.length)];
+        const record = {
+          date: todayKey,
+          song: chosenSong
+        };
+
+        safeSetStorage(STORAGE_DAILY_KEY, record);
+
+        const updatedHistory = [record, ...history.filter(h => h.date !== todayKey)].slice(0, 30);
+        safeSetStorage(STORAGE_HISTORY_KEY, updatedHistory);
+
+        currentDailyRecord = record;
+        showDrawnView(record);
+      }
+
+      function buildShareText(record) {
+        const s = record.song;
+        const msg = getFixedMessage();
+        // X投稿には歌詞の栞の行は入れない（栞の仕掛けはページ内だけ）。
+        // ハッシュタグは #ヨルシカ だけにする（#ヨルシカもう眠れずに は投稿に入れない）。
+        // 投稿は曲名・一言・ハッシュタグ・公開URLでシンプルに保つ。
+        return [`今日のおすすめの1曲は「${s.trackName}」`, msg, '#ヨルシカ'].filter(Boolean).join('\n');
+      }
+
+      function buildXIntentUrl(text, url) {
+        return url
+          ? `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`
+          : `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+      }
+
+      // 「Xを開く」：投稿文と公開URLが入った状態でXの投稿画面を開く。
+      // PCでは「画像をコピー」の直後にこれを開くと、そのまま貼り付けに進める。
+      function openXCompose() {
+        if (!currentDailyRecord) return;
+        const text = buildShareText(currentDailyRecord);
+        const url = getPublicAppUrl();
+        window.open(buildXIntentUrl(text, url), '_blank', 'noopener,noreferrer');
+      }
+
+      async function shareToX() {
+        if (!currentDailyRecord) return;
+        const song = currentDailyRecord.song;
+        const text = buildShareText(currentDailyRecord);
+        // 投稿に入れるのは、他の人も今日の曲を引けるこのページの公開URL。
+        // Apple Musicの曲URLは投稿には入れない（メイン画面のボタン内のみ）。
+        const url = getPublicAppUrl();
+        const postText = url ? `${text}\n${url}` : text;
+        const intentUrl = buildXIntentUrl(text, url);
+
+        // 画像共有に対応する端末では、Apple Musicのジャケット画像を共有シートへ渡す。
+        // 画像取得や共有に対応しない環境では、従来のX投稿画面へフォールバックする。
+        if (song.artworkUrl && navigator.share && navigator.canShare && window.File) {
+          try {
+            const response = await fetch(song.artworkUrl, { mode: 'cors', credentials: 'omit' });
+            if (!response.ok) throw new Error('ジャケット画像を取得できませんでした');
+            const blob = await response.blob();
+            const mime = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg';
+            const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
+            const safeName = (song.trackName || 'yorushika').replace(/[^a-z0-9ぁ-んァ-ヶ一-龠_-]/gi, '_').slice(0, 40);
+            const file = new File([blob], `${safeName}.${ext}`, { type: mime });
+            const shareData = { title: 'ヨルシカもう眠れずに', text: postText, files: [file] };
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share(shareData);
+              return;
+            }
+          } catch (error) {
+            // ユーザーが共有シートを閉じた場合は、意図しない投稿画面を開かない。
+            if (error && error.name === 'AbortError') return;
+          }
+        }
+
+        window.open(intentUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      async function copyPostText() {
+        if (!currentDailyRecord) return;
+        const publicUrl = getPublicAppUrl();
+        const fullText = (publicUrl ? `${buildShareText(currentDailyRecord)}\n${publicUrl}` : buildShareText(currentDailyRecord)).trim();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(fullText);
+            showToast('今日の曲をコピーしました');
+            return;
+          }
+        } catch (e) {}
+        const ta = document.createElement('textarea');
+        ta.value = fullText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('今日の曲をコピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function safeImageFileName(song) {
+        return (song.trackName || 'yorushika').replace(/[^a-z0-9ぁ-んァ-ヶ一-龠_-]/gi, '_').slice(0, 40);
+      }
+
+      async function fetchArtworkBlob() {
+        if (!currentDailyRecord || !currentDailyRecord.song.artworkUrl) {
+          showToast('この曲にはジャケット画像がありません');
+          return null;
+        }
+        try {
+          const response = await fetch(currentDailyRecord.song.artworkUrl, { mode: 'cors', credentials: 'omit' });
+          if (!response.ok) throw new Error('artwork fetch failed');
+          return await response.blob();
+        } catch (e) {
+          showToast('ジャケット画像を取得できませんでした');
+          return null;
+        }
+      }
+
+      // Clipboard image paste (Ctrl+V into an X post) works reliably with
+      // PNG, so convert the artwork to PNG via canvas first. Falls back to
+      // the original blob when it already is PNG or conversion is blocked.
+      async function artworkToPngBlob(originalBlob) {
+        if (originalBlob.type === 'image/png') return originalBlob;
+        try {
+          const objectUrl = URL.createObjectURL(originalBlob);
+          try {
+            const img = await new Promise((resolve, reject) => {
+              const el = new Image();
+              el.onload = () => resolve(el);
+              el.onerror = reject;
+              el.src = objectUrl;
+            });
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || img.width;
+            canvas.height = img.naturalHeight || img.height;
+            canvas.getContext('2d').drawImage(img, 0, 0);
+            const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            if (pngBlob) return pngBlob;
+          } finally {
+            URL.revokeObjectURL(objectUrl);
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      async function copyArtworkImage() {
+        if (!navigator.clipboard || !window.ClipboardItem) {
+          showToast('このブラウザでは画像コピーに対応していません。「画像を保存」を使ってください');
+          return;
+        }
+        const originalBlob = await fetchArtworkBlob();
+        if (!originalBlob) return;
+        const pngBlob = await artworkToPngBlob(originalBlob);
+        if (!pngBlob) {
+          showToast('画像コピーに失敗しました。「画像を保存」を使ってください');
+          return;
+        }
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+          showToast('画像をコピーしました。Xの投稿欄に貼り付けてください');
+        } catch (e) {
+          showToast('画像コピーに失敗しました。「画像を保存」を使ってください');
+        }
+      }
+
+      async function saveArtworkImage() {
+        const blob = await fetchArtworkBlob();
+        if (!blob) return;
+        const mime = blob.type || 'image/jpeg';
+        const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
+        const objectUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = objectUrl;
+        a.download = `${safeImageFileName(currentDailyRecord.song)}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
+        showToast('画像を保存しました');
+      }
+
+      function stopPreview() {
+        const audio = document.getElementById('audio-player');
+        audio.pause();
+        isPlayingPreview = false;
+        document.getElementById('preview-icon').textContent = '▶';
+        document.getElementById('preview-label').textContent = '30秒試聴';
+      }
+
+      function togglePreview() {
+        const audio = document.getElementById('audio-player');
+        if (!audio.src) return;
+        if (isPlayingPreview) {
+          stopPreview();
+        } else {
+          audio.play().then(() => {
+            isPlayingPreview = true;
+            document.getElementById('preview-icon').textContent = '⏸';
+            document.getElementById('preview-label').textContent = '停止する';
+          }).catch(() => {
+            showToast('試聴を再生できませんでした');
+          });
+        }
+      }
+
+      let lastCheckedDate = getLocalDateKey();
+      function updateCountdown() {
+        const now = new Date();
+        const currentKey = getLocalDateKey();
+
+        if (currentKey !== lastCheckedDate) {
+          lastCheckedDate = currentKey;
+          renderDailyState();
+          showToast('24:00を迎えたためリセットされました');
+        }
+
+        const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+        const diffMs = Math.max(0, midnight - now);
+        const totalSec = Math.floor(diffMs / 1000);
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        document.getElementById('countdown-timer').textContent = `${h}:${m}:${s}`;
+      }
+
+      function renderHistoryModal() {
+        const listEl = document.getElementById('history-list');
+        const countEl = document.getElementById('history-lyrics-count');
+        const history = safeGetStorage(STORAGE_HISTORY_KEY) || [];
+        const readSet = getLyricsReadSet();
+        const matchedNames = [...new Set(history.filter(h => getLyricsUrl(h.song)).map(h => h.song.trackName))];
+        const readCount = matchedNames.filter(name => readSet.has(name)).length;
+        countEl.textContent = matchedNames.length > 0
+          ? `🔖 歌詞の栞 ${matchedNames.length}曲${readCount > 0 ? `（読んだ ${readCount}曲）` : ''}`
+          : '🔖 歌詞の栞はまだありません。公式歌詞のある曲を引くと栞が挟まります。';
+        const mvCountEl = document.getElementById('history-mv-count');
+        const mvWatchedSet = getMvWatchedSet();
+        const mvMatchedNames = [...new Set(history.filter(h => getMvUrl(h.song)).map(h => h.song.trackName))];
+        const mvWatchedCount = mvMatchedNames.filter(name => mvWatchedSet.has(name)).length;
+        mvCountEl.textContent = mvMatchedNames.length > 0
+          ? `▶ 公式MV ${mvMatchedNames.length}曲${mvWatchedCount > 0 ? `（見た ${mvWatchedCount}曲）` : ''}`
+          : '';
+        if (history.length === 0) {
+          listEl.innerHTML = '<p class="text-xs text-[#b9c9df]/70 py-6 text-center">まだ栞はありません。今日の曲を引いてみましょう。</p>';
+          return;
+        }
+        listEl.innerHTML = history.map(item => {
+          const hasLyrics = !!getLyricsUrl(item.song);
+          const hasRead = hasLyrics && readSet.has(item.song.trackName);
+          const bookmarkMark = hasRead
+            ? ' <span class="text-amber-300" title="歌詞を読んだ">🔖</span>'
+            : hasLyrics
+              ? ' <span title="公式歌詞あり">🔖</span>'
+              : '';
+          const hasMv = !!getMvUrl(item.song);
+          const hasWatchedMv = hasMv && mvWatchedSet.has(item.song.trackName);
+          const mvMark = hasWatchedMv
+            ? ' <span class="text-rose-300" title="MVを見た">▶</span>'
+            : hasMv
+              ? ' <span class="text-rose-200/70" title="公式MVあり">▶</span>'
+              : '';
+          return `
+          <div class="flex items-center gap-3 p-2.5 rounded bg-[#101b33]/80 border border-[#c6d5e5]/25">
+            ${item.song.artworkUrl
+              ? `<img src="${item.song.artworkUrl}" alt="" class="w-11 h-11 rounded-sm object-cover border border-white/70 shrink-0" />`
+              : `<div class="w-11 h-11 rounded-sm bg-[#080d19] border border-white/50 flex items-center justify-center text-[#c6d5e5] text-xs shrink-0">♪</div>`
+            }
+            <div class="min-w-0 flex-1">
+              <p class="text-[10px] text-[#b9c9df]/75">${formatJapaneseDate(item.date)}</p>
+              <p class="text-sm font-serif-jp text-white truncate">${item.song.trackName}${bookmarkMark}${mvMark}</p>
+              <p class="text-[11px] text-[#c6d5e5]/80 truncate">${item.song.collectionName}</p>
+            </div>
+          </div>
+        `;
+        }).join('');
+      }
+
+      // Event Listeners
+      document.getElementById('btn-draw-song').addEventListener('click', drawTodaySong);
+      document.getElementById('btn-share-x').addEventListener('click', shareToX);
+      document.getElementById('btn-copy-post').addEventListener('click', copyPostText);
+      document.getElementById('btn-copy-image').addEventListener('click', copyArtworkImage);
+      document.getElementById('btn-save-image').addEventListener('click', saveArtworkImage);
+      document.getElementById('btn-open-x').addEventListener('click', openXCompose);
+      document.getElementById('link-official-lyrics').addEventListener('click', () => {
+        if (currentDailyRecord) {
+          markLyricsRead(currentDailyRecord.song.trackName);
+          document.getElementById('lyrics-btn-label').textContent = '📖 公式歌詞を読む（読んだ）';
+        }
+      });
+      document.getElementById('link-official-mv').addEventListener('click', () => {
+        if (currentDailyRecord) {
+          markMvWatched(currentDailyRecord.song.trackName);
+          document.getElementById('mv-btn-label').textContent = '▶ MVを見る（見た）';
+        }
+      });
+      document.getElementById('btn-preview-toggle').addEventListener('click', togglePreview);
+      document.getElementById('audio-player').addEventListener('ended', stopPreview);
+
+      document.getElementById('btn-open-history').addEventListener('click', () => {
+        renderHistoryModal();
+        document.getElementById('modal-history').classList.remove('hidden');
+        document.getElementById('modal-history').classList.add('flex');
+      });
+      document.getElementById('btn-close-history').addEventListener('click', () => {
+        document.getElementById('modal-history').classList.add('hidden');
+        document.getElementById('modal-history').classList.remove('flex');
+      });
+
+      document.getElementById('btn-open-help').addEventListener('click', () => {
+        document.getElementById('input-fixed-message').value = getFixedMessage();
+        document.getElementById('input-public-url').value = getSavedPublicUrl();
+        document.getElementById('modal-help').classList.remove('hidden');
+        document.getElementById('modal-help').classList.add('flex');
+      });
+      document.getElementById('btn-close-help').addEventListener('click', () => {
+        document.getElementById('modal-help').classList.add('hidden');
+        document.getElementById('modal-help').classList.remove('flex');
+      });
+
+      document.getElementById('btn-save-message').addEventListener('click', () => {
+        const val = document.getElementById('input-fixed-message').value.trim();
+        if (val) safeSetStorage(STORAGE_FIXED_MSG_KEY, val);
+        else safeRemoveStorage(STORAGE_FIXED_MSG_KEY);
+        if (currentDailyRecord) {
+          const messageEl = document.getElementById('song-message');
+          messageEl.textContent = val;
+          messageEl.classList.toggle('hidden', !val);
+        }
+        showToast(val ? '固定メッセージを保存しました' : '固定メッセージを解除しました');
+      });
+
+      document.getElementById('btn-reset-message').addEventListener('click', () => {
+        safeRemoveStorage(STORAGE_FIXED_MSG_KEY);
+        document.getElementById('input-fixed-message').value = '';
+        if (currentDailyRecord) {
+          const messageEl = document.getElementById('song-message');
+          messageEl.textContent = '';
+          messageEl.classList.add('hidden');
+        }
+        showToast('固定メッセージを解除しました');
+      });
+
+      document.getElementById('btn-save-public-url').addEventListener('click', () => {
+        const val = document.getElementById('input-public-url').value.trim();
+        if (val && !/^https?:\/\//i.test(val)) {
+          showToast('https:// から始まるURLを入力してください');
+          return;
+        }
+        if (val) safeSetStorage(STORAGE_PUBLIC_URL_KEY, val);
+        else safeRemoveStorage(STORAGE_PUBLIC_URL_KEY);
+        showToast(val ? '公開URLを保存しました' : '公開URLを自動に戻しました');
+      });
+
+      document.getElementById('btn-reset-public-url').addEventListener('click', () => {
+        safeRemoveStorage(STORAGE_PUBLIC_URL_KEY);
+        document.getElementById('input-public-url').value = '';
+        showToast('公開URLを自動に戻しました');
+      });
+
+      document.getElementById('btn-test-reset').addEventListener('click', () => {
+        safeRemoveStorage(STORAGE_DAILY_KEY);
+        document.getElementById('modal-help').classList.add('hidden');
+        document.getElementById('modal-help').classList.remove('flex');
+        renderDailyState();
+        showToast('今日の抽選をリセットしました');
+      });
+
+      // Initialize
+      renderDailyState();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      loadOfficialCatalog();
+    })();
+  </script>
+</body>
+</html>
