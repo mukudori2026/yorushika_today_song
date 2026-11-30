@@ -41,6 +41,13 @@
       letter-spacing: 0.08em;
     }
 
+    body.sky-day .sky-text,
+    body.sky-day .sky-text p,
+    body.sky-day .sky-text span,
+    body.sky-day .sky-text h1{color:#22304e !important; text-shadow:0 1px 6px rgba(255,255,255,.45);}
+    body.sky-day #share-section .sky-text button{color:#22304e !important; text-shadow:0 1px 6px rgba(255,255,255,.45);}
+    body.sky-day footer.sky-text{border-top-color:rgba(46,60,92,.3);}
+
     .font-serif-jp {
       font-family: 'Noto Serif JP', 'Cormorant Garamond', serif;
     }
@@ -176,6 +183,11 @@
       padding-bottom: max(10px, env(safe-area-inset-bottom));
       gap: 0;
     }
+    @media (max-width: 420px) {
+      .voyance-card-inner > svg { width: 14px; height: 14px; top: 8px; opacity: .55; }
+      .voyance-card-inner .ribbon-banner { max-width: 74%; margin-left: auto; margin-right: auto; padding-left: 10px; padding-right: 10px; }
+      .voyance-card-inner .ribbon-banner span { font-size: 12.5px; letter-spacing: .12em; }
+    }
     @media (max-height: 760px) {
       .voyance-card-inner { padding-top: 16px !important; padding-bottom: 16px !important; }
       .voyance-card-inner .ribbon-banner { margin-bottom: 11px !important; }
@@ -193,7 +205,7 @@
 <body class="min-h-screen flex flex-col items-center px-3">
 
   <!-- Top Utility Bar -->
-  <header class="w-full max-w-md flex items-center justify-between text-xs text-[#b9c9df]/85 mb-1 shrink-0">
+  <header class="sky-text w-full max-w-md flex items-center justify-between text-xs text-[#b9c9df]/85 mb-1 shrink-0">
     <div class="flex items-center gap-1.5">
       <span class="inline-block w-2 h-2 rounded-full bg-emerald-400" id="api-status-dot" title="楽曲データ状態"></span>
       <span id="api-status-text" class="tracking-wide">公式データ読込中...</span>
@@ -211,7 +223,7 @@
   <!-- Main Content -->
   <main class="w-full max-w-md flex flex-col items-center my-0">
     <!-- Voyance-style Title -->
-    <div class="text-center mb-2 select-none">
+    <div class="sky-text text-center mb-2 select-none">
       <p class="font-voyance text-xs sm:text-sm tracking-[0.35em] text-[#b9c9df]/85 mb-1">YORUSHIKA</p>
       <h1 class="font-serif-jp text-xl sm:text-2xl font-semibold tracking-[0.10em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
         ヨルシカもう眠れずに
@@ -311,7 +323,7 @@
         <span>今日のおすすめの1曲を、誰かにそっと</span>
       </button>
 
-      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-[#b9c9df]/75">
+      <div class="sky-text flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-[#b9c9df]/75">
         <button id="btn-copy-post" type="button" class="hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
           今日の曲をコピー
         </button>
@@ -325,20 +337,20 @@
           Xを開く
         </button>
       </div>
-      <p id="pc-share-note" class="hidden max-w-[340px] text-center text-[11px] leading-relaxed text-[#b9c9df]/80">
-        💻 PCでは、Xの投稿画面に画像が自動で付きません。「画像をコピー」→「Xを開く」の順に進んで、投稿欄に貼り付け（Ctrl+V）すると、画像付きで投稿できます。
+      <p id="pc-share-note" class="sky-text hidden max-w-[340px] text-center text-[11px] leading-relaxed text-[#b9c9df]/80">
+        💻 PCでは、「Xでシェア」を押すと画像がコピーされてXの投稿画面が開きます。投稿欄に貼り付け（Ctrl+V）すると、画像付きで投稿できます。
       </p>
     </div>
 
     <!-- 24:00 Reset Countdown -->
     <div class="mt-2 text-center">
-      <p class="text-[11px] text-[#b9c9df]/70 tracking-wider font-serif-jp">
+      <p class="sky-text text-[11px] text-[#b9c9df]/70 tracking-wider font-serif-jp">
         毎日0:00に今日の曲が更新 ｜ 次の更新まで <span id="countdown-timer" class="font-mono text-[#c6d5e5]">--:--:--</span>
       </p>
     </div>
   </main>
 
-  <footer class="w-full max-w-md text-center mt-2 pt-2 border-t border-[#c6d5e5]/15 text-[10px] text-[#b9c9df]/50 leading-relaxed">
+  <footer class="sky-text w-full max-w-md text-center mt-2 pt-2 border-t border-[#c6d5e5]/15 text-[10px] text-[#b9c9df]/50 leading-relaxed">
     楽曲・ジャケット・試聴データ：Apple Music / iTunes 公式データ。歌詞の引用・自動生成は行いません。
   </footer>
 
@@ -356,7 +368,8 @@
           <button id="btn-close-history" type="button" class="text-[#b9c9df] hover:text-white text-lg px-2 cursor-pointer">✕</button>
         </div>
         <p id="history-lyrics-count" class="text-[11px] text-amber-200/85 mb-1"></p>
-        <p id="history-mv-count" class="text-[11px] text-rose-200/85 mb-3"></p>
+        <p id="history-mv-count" class="text-[11px] text-rose-200/85 mb-1"></p>
+        <p class="text-[10px] text-[#b9c9df]/60 mb-3">🔖 歌詞の栞 ／ ▶ 公式MV ― ✓付き＝読んだ・見た、薄い表示＝まだ開いていない</p>
         <div id="history-list" class="overflow-y-auto space-y-2.5 pr-1 text-left max-h-[55vh]">
           <!-- Populated dynamically -->
         </div>
@@ -404,7 +417,7 @@
         </div>
 
         <div class="rounded-sm border border-[#c6d5e5]/20 bg-[#080f20]/60 p-3 text-[11px] text-[#b9c9df]/85">
-          <p>楽曲・ジャケット・試聴データはAppleの公式カタログから取得します。歌詞の取得や自動引用は行いません。公式歌詞・公式MVがある曲では、各公式ページへのリンクボタンが表示されます（リンクのみで、歌詞本文や映像の取り込みは行いません）。</p>
+          <p>楽曲・ジャケット・試聴データはAppleの公式カタログから取得します。歌詞の取得や自動引用は行いません。公式歌詞・公式MVがある曲では、各公式ページへのリンクボタンが表示されます（リンクのみで、歌詞本文や映像の取り込みは行いません）。X投稿に添付する画像は、ジャケットと曲名・日付を組み合わせた専用のカード画像を自動で作ります。</p>
         </div>
 
         <div class="space-y-1.5">
@@ -976,21 +989,22 @@
         const postText = url ? `${text}\n${url}` : text;
         const intentUrl = buildXIntentUrl(text, url);
 
-        // 画像共有に対応する端末では、Apple Musicのジャケット画像を共有シートへ渡す。
-        // 画像取得や共有に対応しない環境では、従来のX投稿画面へフォールバックする。
-        if (song.artworkUrl && navigator.share && navigator.canShare && window.File) {
+        // 画像共有に対応する端末では、シェアカード画像を共有シートへ渡す。
+        // カードが作れない場合はジャケット単体にフォールバックし、
+        // 画像共有自体に対応しない環境では従来のX投稿画面へフォールバックする。
+        if (navigator.share && navigator.canShare && window.File) {
           try {
-            const response = await fetch(song.artworkUrl, { mode: 'cors', credentials: 'omit' });
-            if (!response.ok) throw new Error('ジャケット画像を取得できませんでした');
-            const blob = await response.blob();
-            const mime = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg';
-            const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
-            const safeName = (song.trackName || 'yorushika').replace(/[^a-z0-9ぁ-んァ-ヶ一-龠_-]/gi, '_').slice(0, 40);
-            const file = new File([blob], `${safeName}.${ext}`, { type: mime });
-            const shareData = { title: 'ヨルシカもう眠れずに', text: postText, files: [file] };
-            if (navigator.canShare({ files: [file] })) {
-              await navigator.share(shareData);
-              return;
+            const result = await getShareImageBlob();
+            if (result) {
+              const fileName = result.isCard
+                ? `yorushika-card-${currentDailyRecord.date}.png`
+                : `${safeImageFileName(song)}.png`;
+              const file = new File([result.blob], fileName, { type: 'image/png' });
+              const shareData = { title: 'ヨルシカもう眠れずに', text: postText, files: [file] };
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share(shareData);
+                return;
+              }
             }
           } catch (error) {
             // ユーザーが共有シートを閉じた場合は、意図しない投稿画面を開かない。
@@ -998,7 +1012,21 @@
           }
         }
 
+        // PCなど画像共有が使えない環境では、カード画像をクリップボードに
+        // コピーしてからXの投稿画面を開く。Xの仕様上、画像をURLで渡すことは
+        // できないため、投稿画面で貼り付けてもらうのが最短ルートになる。
+        let copied = false;
+        try {
+          const result = await getShareImageBlob();
+          if (result && navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': result.blob })]);
+            copied = true;
+          }
+        } catch (e) {}
         window.open(intentUrl, '_blank', 'noopener,noreferrer');
+        showToast(copied
+          ? '画像をコピーしました。Xの投稿画面で貼り付け（Ctrl+V）してね'
+          : 'Xの投稿画面を開きました。画像は「画像を保存」から添付できます');
       }
 
       async function copyPostText() {
@@ -1029,6 +1057,154 @@
 
       function safeImageFileName(song) {
         return (song.trackName || 'yorushika').replace(/[^a-z0-9ぁ-んァ-ヶ一-龠_-]/gi, '_').slice(0, 40);
+      }
+
+      // ===== シェアカード画像 =====
+      // X投稿に付ける画像は、ジャケット単体ではなく「夜のカード」デザインの
+      // 専用画像（1200x630）をCanvasで生成する。タイムラインで一目で
+      // 「毎日1曲引けるページの今日の結果」だと伝わるようにするためのもの。
+      // 歌詞の栞やMVの情報は投稿に出さない方針なので、カードにも入れない。
+      let shareCardCache = { key: '', blob: null };
+
+      function loadArtworkImage(url) {
+        return new Promise((resolve) => {
+          if (!url) { resolve(null); return; }
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = url;
+        });
+      }
+
+      function fitCardFontSize(ctx, text, maxWidth, baseSize, weight, family) {
+        let size = baseSize;
+        while (size > 18) {
+          ctx.font = `${weight} ${size}px ${family}`;
+          if (ctx.measureText(text).width <= maxWidth) break;
+          size -= 2;
+        }
+        return size;
+      }
+
+      async function generateShareCardBlob(record) {
+        if (!record || !record.song) return null;
+        const song = record.song;
+        const cacheKey = `${record.date}|${song.trackName}`;
+        if (shareCardCache.key === cacheKey && shareCardCache.blob) return shareCardCache.blob;
+        try {
+          const W = 1200, H = 630;
+          const canvas = document.createElement('canvas');
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return null;
+          const SERIF = "'Hiragino Mincho ProN','Hiragino Mincho Pro','Yu Mincho','YuMincho','Noto Serif JP',serif";
+
+          // 背景：夜のグラデーション
+          const grad = ctx.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, '#0a1428');
+          grad.addColorStop(0.55, '#0d1a33');
+          grad.addColorStop(1, '#060a16');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          // 星空（位置は日付と曲名から決定的に散らすので、同じ曲なら毎回同じ配置）
+          let seed = 0;
+          for (let i = 0; i < cacheKey.length; i++) seed = (seed * 31 + cacheKey.charCodeAt(i)) >>> 0;
+          const rand = () => { seed = (seed * 1103515245 + 12345) >>> 0; return (seed >>> 8) / 16777216; };
+          ctx.fillStyle = '#dce7f3';
+          for (let i = 0; i < 90; i++) {
+            const x = rand() * W, y = rand() * H, r = rand() * 1.6 + 0.4;
+            ctx.globalAlpha = 0.25 + rand() * 0.5;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // 二重の枠（カード本体の voyance-card 風）
+          ctx.strokeStyle = 'rgba(198,213,229,0.85)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(26, 26, W - 52, H - 52);
+          ctx.strokeStyle = 'rgba(212,175,55,0.55)';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(38, 38, W - 76, H - 76);
+
+          // ジャケット（左・正方形に cover 配置）
+          const ax = 84, ay = 100, as = 430;
+          const img = await loadArtworkImage(song.artworkUrl);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(ax, ay, as, as);
+          ctx.clip();
+          if (img && img.naturalWidth) {
+            const scale = Math.max(as / img.naturalWidth, as / img.naturalHeight);
+            const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+            ctx.drawImage(img, ax + (as - dw) / 2, ay + (as - dh) / 2, dw, dh);
+          } else {
+            ctx.fillStyle = '#101b33';
+            ctx.fillRect(ax, ay, as, as);
+            ctx.fillStyle = '#c6d5e5';
+            ctx.textAlign = 'center';
+            ctx.font = `64px ${SERIF}`;
+            ctx.fillText('♪', ax + as / 2, ay + as / 2 + 10);
+            ctx.font = `22px ${SERIF}`;
+            ctx.fillText(song.collectionName || '', ax + as / 2, ay + as / 2 + 66);
+          }
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ax, ay, as, as);
+
+          // 右側テキスト
+          const tx = 570;
+          const tw = W - tx - 84;
+          ctx.textAlign = 'left';
+          const [dy, dm, dd] = record.date.split('-').map(Number);
+          const weekday = '日月火水木金土'[new Date(dy, dm - 1, dd).getDay()];
+          ctx.fillStyle = '#d4af37';
+          ctx.font = `600 30px ${SERIF}`;
+          ctx.fillText(`${formatJapaneseDate(record.date)}（${weekday}）`, tx, 158);
+          ctx.fillStyle = 'rgba(185,201,223,0.95)';
+          ctx.font = `26px ${SERIF}`;
+          ctx.fillText('今日のおすすめの1曲', tx, 204);
+          ctx.fillStyle = '#ffffff';
+          fitCardFontSize(ctx, `「${song.trackName}」`, tw, 64, '600', SERIF);
+          ctx.fillText(`「${song.trackName}」`, tx, 292);
+          ctx.fillStyle = 'rgba(198,213,229,0.9)';
+          fitCardFontSize(ctx, song.collectionName || '', tw, 27, '400', SERIF);
+          ctx.fillText(song.collectionName || '', tx, 344);
+          ctx.strokeStyle = 'rgba(212,175,55,0.6)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(tx, 396);
+          ctx.lineTo(tx + 120, 396);
+          ctx.stroke();
+          ctx.fillStyle = '#e9e2c8';
+          ctx.font = `600 34px ${SERIF}`;
+          ctx.fillText('🌙 ヨルシカもう眠れずに', tx, 462);
+          ctx.fillStyle = 'rgba(185,201,223,0.85)';
+          ctx.font = `23px ${SERIF}`;
+          ctx.fillText('あなたも今日の1曲を引いてみよう', tx, 506);
+
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          if (blob) shareCardCache = { key: cacheKey, blob };
+          return blob;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // 投稿用画像：まずシェアカード、作れない場合だけジャケット単体（PNG化）にフォールバック
+      async function getShareImageBlob() {
+        const card = await generateShareCardBlob(currentDailyRecord);
+        if (card) return { blob: card, isCard: true };
+        if (!currentDailyRecord || !currentDailyRecord.song.artworkUrl) return null;
+        const original = await fetchArtworkBlob();
+        if (!original) return null;
+        const png = await artworkToPngBlob(original);
+        return png ? { blob: png, isCard: false } : null;
       }
 
       async function fetchArtworkBlob() {
@@ -1078,35 +1254,38 @@
           showToast('このブラウザでは画像コピーに対応していません。「画像を保存」を使ってください');
           return;
         }
-        const originalBlob = await fetchArtworkBlob();
-        if (!originalBlob) return;
-        const pngBlob = await artworkToPngBlob(originalBlob);
-        if (!pngBlob) {
-          showToast('画像コピーに失敗しました。「画像を保存」を使ってください');
+        const result = await getShareImageBlob();
+        if (!result) {
+          showToast('画像を用意できませんでした');
           return;
         }
         try {
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
-          showToast('画像をコピーしました。Xの投稿欄に貼り付けてください');
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': result.blob })]);
+          showToast(result.isCard
+            ? 'カード画像をコピーしました。Xの投稿欄に貼り付けてください'
+            : '画像をコピーしました。Xの投稿欄に貼り付けてください');
         } catch (e) {
           showToast('画像コピーに失敗しました。「画像を保存」を使ってください');
         }
       }
 
       async function saveArtworkImage() {
-        const blob = await fetchArtworkBlob();
-        if (!blob) return;
-        const mime = blob.type || 'image/jpeg';
-        const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
-        const objectUrl = URL.createObjectURL(blob);
+        const result = await getShareImageBlob();
+        if (!result) {
+          showToast('画像を用意できませんでした');
+          return;
+        }
+        const objectUrl = URL.createObjectURL(result.blob);
         const a = document.createElement('a');
         a.href = objectUrl;
-        a.download = `${safeImageFileName(currentDailyRecord.song)}.${ext}`;
+        a.download = result.isCard
+          ? `yorushika-card-${currentDailyRecord.date}.png`
+          : `${safeImageFileName(currentDailyRecord.song)}.png`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
-        showToast('画像を保存しました');
+        showToast(result.isCard ? 'カード画像を保存しました' : '画像を保存しました');
       }
 
       function stopPreview() {
@@ -1178,16 +1357,16 @@
           const hasLyrics = !!getLyricsUrl(item.song);
           const hasRead = hasLyrics && readSet.has(item.song.trackName);
           const bookmarkMark = hasRead
-            ? ' <span class="text-amber-300" title="歌詞を読んだ">🔖</span>'
+            ? ' <span class="text-amber-300" title="歌詞を読んだ">🔖<span class="text-[10px] font-bold">✓</span></span>'
             : hasLyrics
-              ? ' <span title="公式歌詞あり">🔖</span>'
+              ? ' <span class="opacity-40 grayscale" title="公式歌詞あり（まだ読んでいない）">🔖</span>'
               : '';
           const hasMv = !!getMvUrl(item.song);
           const hasWatchedMv = hasMv && mvWatchedSet.has(item.song.trackName);
           const mvMark = hasWatchedMv
-            ? ' <span class="text-rose-300" title="MVを見た">▶</span>'
+            ? ' <span class="text-rose-300" title="MVを見た">▶<span class="text-[10px] font-bold">✓</span></span>'
             : hasMv
-              ? ' <span class="text-rose-200/70" title="公式MVあり">▶</span>'
+              ? ' <span class="text-rose-200/35" title="公式MVあり（まだ見ていない）">▶</span>'
               : '';
           return `
           <div class="flex items-center gap-3 p-2.5 rounded bg-[#101b33]/80 border border-[#c6d5e5]/25">
@@ -1302,6 +1481,33 @@
       setInterval(updateCountdown, 1000);
       loadOfficialCatalog();
     })();
-  </script>
+  
+/* ===== 時刻で変わる空グラデーション ===== */
+const SKY_KEYS = [[0,'#141b38','#232c52'],[4,'#1d2447','#333d6b'],[5,'#4a4470','#a86a8a'],[6,'#c96f7b','#f2b879'],[7,'#e8a56b','#f7dfae'],[8,'#a9c6ea','#e9f1fa'],[12,'#7fb0e6','#dff0fb'],[15,'#86aede','#e6ecd9'],[16.5,'#8ba3d9','#f2ddae'],[17.5,'#dd7e63','#f7bd7f'],[18.5,'#6d5a94','#d97b8f'],[19.5,'#2c3560','#4c4478'],[21,'#171f42','#28335e'],[24,'#141b38','#232c52']];
+function skyHex(c){ return [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)]; }
+function skyMix(a, b, t){ return Math.round(a + (b - a) * t); }
+function skyGradient(){
+  const n = new Date();
+  const h = n.getHours() + n.getMinutes() / 60;
+  let i = 0;
+  while(i < SKY_KEYS.length - 2 && h >= SKY_KEYS[i + 1][0]) i++;
+  const k1 = SKY_KEYS[i], k2 = SKY_KEYS[i + 1];
+  const t = (h - k1[0]) / (k2[0] - k1[0]);
+  const T = skyHex(k1[1]), B = skyHex(k1[2]), T2 = skyHex(k2[1]), B2 = skyHex(k2[2]);
+  const top = [skyMix(T[0],T2[0],t), skyMix(T[1],T2[1],t), skyMix(T[2],T2[2],t)];
+  const bot = [skyMix(B[0],B2[0],t), skyMix(B[1],B2[1],t), skyMix(B[2],B2[2],t)];
+  const lum = 0.299 * bot[0] + 0.587 * bot[1] + 0.114 * bot[2];
+  return { css: 'linear-gradient(180deg, rgb(' + top.join(',') + '), rgb(' + bot.join(',') + '))', day: lum > 140 };
+}
+function applySky(){
+  const g = skyGradient();
+  document.body.style.background = g.css;
+  document.body.style.backgroundAttachment = 'fixed';
+  document.body.classList.toggle('sky-day', g.day);
+}
+applySky();
+setInterval(applySky, 60000);
+
+</script>
 </body>
 </html>
