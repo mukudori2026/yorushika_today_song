@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>メロピタ！｜聴いて当てる曲当てクイズ</title>
+<meta name="description" content="曲の試聴を聴いて4択で当てるクイズ。ヨルシカ、アーティスト検索、おまかせランダム、アニソン、ドラマ主題歌モード。">
+<style>
+  :root{
+    --bg:#0b1026; --bg2:#141b3d; --card:#1a2148; --card2:#232c5c;
+    --gold:#e8c877; --silver:#cfd6ee; --text:#eef0fb; --muted:#9aa3c7;
+    --good:#3ecf7a; --bad:#ef5d7a; --accent:#7aa2ff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #26306b 0%, var(--bg) 55%) fixed, var(--bg);
+    color:var(--text); min-height:100vh;}
+  body.sky-day header h1{color:#a87f1f; text-shadow:0 1px 10px rgba(255,255,255,.55);}
+  body.sky-day header p{color:#42507a;}
+  body.sky-day .loading{color:#42507a;}
+  body.sky-day #screen-home > .note{color:#42507a;}
+  body.sky-day .link-btn{color:#42507a;}
+  body.sky-day footer{color:#42507a;}
+  .wrap{max-width:640px; margin:0 auto; padding:20px 16px 48px;}
+  header{text-align:center; padding:18px 0 6px;}
+  header h1{font-size:30px; margin:0; letter-spacing:.08em; color:var(--gold);}
+  header p{margin:6px 0 0; color:var(--muted); font-size:13px;}
+  .panel{background:linear-gradient(180deg, var(--card) 0%, var(--bg2) 100%);
+    border:1px solid rgba(232,200,119,.35); border-radius:16px; padding:18px 16px; margin-top:16px;
+    box-shadow:0 8px 30px rgba(0,0,0,.35);}
+  .panel h2{font-size:15px; margin:0 0 12px; color:var(--silver); letter-spacing:.05em;}
+  .mode-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .mode-btn{background:var(--card2); color:var(--text); border:1px solid rgba(207,214,238,.25);
+    border-radius:12px; padding:14px 10px; font-size:15px; cursor:pointer; text-align:center; line-height:1.35;}
+  .mode-btn small{display:block; color:var(--muted); font-size:11px; margin-top:3px;}
+  .mode-btn:hover,.mode-btn:active{border-color:var(--gold);}
+  .mode-btn.wide{grid-column:1 / -1;}
+  .mode-btn.sel{border-color:var(--gold); background:rgba(232,200,119,.13);}
+  .chip.sel{border-color:var(--gold); color:var(--gold);}
+  .chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{background:transparent; color:var(--silver); border:1px solid rgba(207,214,238,.35);
+    border-radius:999px; padding:7px 13px; font-size:13px; cursor:pointer;}
+  .chip:hover{border-color:var(--gold); color:var(--gold);}
+  .search-row{display:flex; gap:8px;}
+  .search-row input{flex:1; background:#0e1330; border:1px solid rgba(207,214,238,.3); border-radius:10px;
+    color:var(--text); padding:11px 12px; font-size:15px; min-width:0;}
+  .btn{background:var(--gold); color:#231a05; border:none; border-radius:10px; padding:11px 18px;
+    font-size:15px; font-weight:700; cursor:pointer;}
+  .btn.sub{background:transparent; color:var(--silver); border:1px solid rgba(207,214,238,.4); font-weight:400;}
+  .btn:disabled{opacity:.45; cursor:default;}
+  .seg{display:flex; gap:8px; flex-wrap:wrap;}
+  .seg button{background:transparent; color:var(--silver); border:1px solid rgba(207,214,238,.35);
+    border-radius:10px; padding:9px 14px; font-size:14px; cursor:pointer;}
+  .seg button.on{background:var(--gold); color:#231a05; border-color:var(--gold); font-weight:700;}
+  .note{color:var(--muted); font-size:12px; line-height:1.7;}
+  .hidden{display:none !important;}
+  .qbar{display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted);}
+  .qbar b{color:var(--gold); font-size:15px;}
+  .play-area{text-align:center; padding:18px 0 6px;}
+  .play-btn{width:96px; height:96px; border-radius:50%; border:2px solid var(--gold);
+    background:radial-gradient(circle at 35% 30%, #2c387a, #171f49); color:var(--gold);
+    font-size:38px; cursor:pointer; line-height:1;}
+  .play-btn:active{transform:scale(.97);}
+  .replay-btn{margin-top:10px; background:none; border:none; color:var(--accent); font-size:13px; cursor:pointer; text-decoration:underline;}
+  .ptrack{height:6px; background:#0e1330; border-radius:3px; margin:14px 4px 4px; overflow:hidden;}
+  .pfill{height:100%; width:0%; background:var(--gold); border-radius:3px;}
+  .plabel{font-size:11px; color:var(--muted); text-align:center;}
+  .choices{display:grid; grid-template-columns:1fr; gap:10px; margin-top:16px;}
+  .choice{background:var(--card2); border:1px solid rgba(207,214,238,.25); color:var(--text);
+    border-radius:12px; padding:14px; font-size:16px; text-align:left; cursor:pointer; line-height:1.4;}
+  .choice small{display:block; color:var(--muted); font-size:12px; margin-top:2px;}
+  .choice:disabled{cursor:default; opacity:.85;}
+  .choice.correct{border-color:var(--good); background:rgba(62,207,122,.15);}
+  .choice.wrong{border-color:var(--bad); background:rgba(239,93,122,.15);}
+  .feedback{margin-top:16px; display:flex; gap:12px; align-items:center; background:#0e1330;
+    border-radius:12px; padding:12px;}
+  .feedback img{width:64px; height:64px; border-radius:8px; object-fit:cover; flex:none;}
+  .feedback .ft{min-width:0;}
+  .feedback .res{font-weight:700; font-size:15px;}
+  .feedback .res.ok{color:var(--good);} .feedback .res.ng{color:var(--bad);}
+  .feedback .ti{font-size:15px; margin-top:2px; word-break:break-all;}
+  .feedback .ar{font-size:12px; color:var(--muted);}
+  .feedback a{font-size:12px; color:var(--accent);}
+  .next-row{text-align:center; margin-top:16px;}
+  .score-big{text-align:center; font-size:52px; color:var(--gold); margin:8px 0 0; font-weight:800; letter-spacing:.03em;}
+  .rank{text-align:center; font-size:17px; margin-top:4px;}
+  .stats{text-align:center; color:var(--muted); font-size:13px; margin-top:6px;}
+  .review{margin-top:14px; font-size:13px; line-height:1.9;}
+  .review .ok{color:var(--good);} .review .ng{color:var(--bad);}
+  .share-row{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px;}
+  .link-btn{background:none; border:none; color:var(--accent); font-size:13px; cursor:pointer; text-decoration:underline; padding:6px 4px;}
+  footer{margin-top:28px; text-align:center;}
+  #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+    background:#232c5c; color:var(--text); border:1px solid rgba(232,200,119,.5); border-radius:999px;
+    padding:10px 18px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; max-width:92vw; text-align:center; z-index:50;}
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .buzz-btns{display:grid; gap:10px; margin-top:14px;}
+  .buzz-btn{border:none; border-radius:14px; padding:18px 10px; font-size:17px; font-weight:700; color:#10142e; cursor:pointer;}
+  .buzz-btn:disabled{opacity:.4; cursor:default;}
+  .scoreboard{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+  .score-chip{border-radius:999px; padding:6px 12px; font-size:13px; color:#10142e; font-weight:700;}
+  .loading{text-align:center; color:var(--muted); font-size:13px; padding:10px 0 2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎵 メロピタ！</h1>
+    <p>聴いて当てる4択クイズ ― 試聴を少しだけ聴いて、曲名を当てよう</p>
+  </header>
+
+  <!-- ホーム -->
+  <section id="screen-home">
+
+    <div class="panel">
+      <h2>🗓 今日の挑戦</h2>
+      <p class="note" id="daily-date" style="margin-top:0;"></p>
+      <p class="note" id="daily-rule" style="font-weight:700;"></p>
+      <p class="note">その日は、アーティストごとに全員おなじ10曲が出ます。条件は固定：ハード（アルバム曲も含む）・5秒・リピート不可で、アーティストは1組だけ選べます（下のフリープレイと違い、ここは真剣勝負用）。平日はサドンデス、土日・祝日は何度でも挑戦できます。結果をXに投稿して、みんなと点数を比べよう。</p>
+      <div class="chips" id="daily-chips"></div>
+      <div style="height:12px"></div>
+      <div class="search-row">
+        <input id="daily-artist-input" type="text" placeholder="アーティスト名で挑戦（例：藤井 風）" autocomplete="off">
+        <button class="btn" id="daily-artist-go">挑戦</button>
+      </div>
+      <p class="note" id="daily-done"></p>
+      <p class="note" id="daily-history"></p>
+      <div id="daily-theme-row" class="hidden">
+        <button class="btn" id="daily-theme-btn" style="width:100%;"></button>
+      </div>
+    </div>
+
+    <div class="loading hidden" id="home-loading">曲を読み込んでいます…</div>
+
+    <div class="panel" id="freeplay-toggle" style="text-align:center; cursor:pointer;">
+      <h2 style="margin-top:0;">🎮 フリープレイ</h2>
+      <div id="freeplay-state" style="font-weight:700; color:#e8c877; margin:4px 0;">▼ 開いています（タップで閉じる）</div>
+      <p class="note" style="margin-bottom:0;">ここから下は、条件を自分で選んで遊ぶエリアです。難易度・再生する長さ・遊び方を決めて、一番下の「▶ フリープレイをスタート」で始まります（みんなで早押しは専用ボタンで開始）。<br>※上の「今日の挑戦」とは別物です。あちらは条件固定・その日は全員同じ問題、こちらは自由に設定できます。</p>
+    </div>
+
+    <div class="panel fp-panel">
+      <h2>難易度</h2>
+      <div class="seg" id="difficulty-seg">
+        <button data-diff="easy">イージー（シングルのみ）</button>
+        <button data-diff="hard">ハード（アルバム曲も含む）</button>
+        <button data-diff="tokoton">とことん（最大100曲・3秒・サドンデス）</button>
+      </div>
+      <p class="note">イージーはシングル曲だけから出題（有名曲中心）。ハードはアルバム曲も含めて10問。とことんはアーティスト専用で、そのアーティストの曲を、取得できた中から最大100曲、3秒固定・サドンデス（1問間違えたら終了）で出題し、連続正解数とTotalタイムを競います。アニソン／ドラマ主題歌モードは難易度の対象外です。</p>
+    </div>
+
+    <div class="panel fp-panel">
+      <h2>再生する長さ</h2>
+      <div class="seg" id="seconds-seg">
+        <button data-sec="1">1秒（鬼）</button>
+        <button data-sec="3">3秒</button>
+        <button data-sec="5">5秒</button>
+        <button data-sec="30">30秒（試聴フル）</button>
+      </div>
+      <p class="note">短いほど難しい。音源はAppleの試聴（30秒）の一部を再生します。曲の頭からとは限りません。</p>
+    </div>
+
+    <div class="panel fp-panel">
+      <h2>👥 みんなで早押し</h2>
+      <p class="note" style="margin-top:0;">1台を囲んでわいわい遊ぶモード。出題は年代別の大ヒット曲だけ（知らない曲では盛り上がらないので）。曲が最大30秒流れるので、分かった人が早押しボタンを押して、声に出して答えてね。</p>
+      <div class="chips" id="buzz-pool-chips">
+        <button class="chip" data-bpool="mix">🌈 年代ミックス</button>
+        <button class="chip" data-bpool="d1990">🕺 1990年代</button>
+        <button class="chip" data-bpool="d2000">💿 2000年代</button>
+        <button class="chip" data-bpool="d2010">📱 2010年代</button>
+        <button class="chip" data-bpool="d2020">🎧 2020年代</button>
+      </div>
+      <div style="height:12px"></div>
+      <button class="btn" id="buzz-start">早押しスタート</button>
+      <span class="note" id="buzz-pool-label" style="margin-left:8px;">出題：🌈 年代ミックス</span>
+    </div>
+
+
+    <p class="note" style="text-align:center; margin-top:14px;">結果はカード画像でXに投稿できます。</p>
+    <div class="panel fp-panel">
+      <h2>遊び方を選ぶ（フリープレイ）</h2>
+      <div class="mode-grid">
+        <button class="mode-btn wide" data-mode="random">🎲 おまかせランダム<small>今の人気曲100から</small></button>
+        <button class="mode-btn" data-mode="anison">📺 アニソン<small>名作主題歌54曲</small></button>
+        <button class="mode-btn" data-mode="drama">🎬 ドラマ主題歌<small>名作主題歌64曲</small></button>
+      </div>
+      <p class="note" style="margin:12px 0 8px;">アーティストで遊ぶ</p>
+      <div class="chips" id="preset-chips"></div>
+      <div style="height:12px"></div>
+      <div class="search-row">
+        <input id="artist-input" type="text" placeholder="アーティスト名を検索（例：藤井 風）" autocomplete="off">
+        <button class="btn" id="artist-go">決定</button>
+      </div>
+      <p class="note">※ アーティストは複数選べます（チップはタップで追加／解除、検索はカンマ区切りで複数指定）。曲が10曲以上見つかると選べます。難易度と再生する長さを決めてからスタートしてね。</p>
+      <div style="height:10px"></div>
+      <div class="note" id="selected-label" style="margin-bottom:8px;">選択中：🎲 おまかせランダム</div>
+      <button class="btn" id="btn-start-selected" style="width:100%; font-size:17px; padding:14px;">▶ フリープレイをスタート</button>
+    </div>
+</section>
+
+  <!-- クイズ -->
+  <section id="screen-quiz" class="hidden">
+    <div class="panel">
+      <div class="qbar"><span id="q-mode"></span><span><b id="q-num">1</b> / <span id="q-total">10</span>問</span><span>スコア <b id="q-score">0</b></span></div>
+      <div class="play-area">
+        <button class="play-btn" id="btn-play" aria-label="再生">▶</button>
+        <div class="ptrack"><div class="pfill" id="pfill"></div></div>
+        <div class="plabel" id="plabel">▶を押すと試聴が流れます</div>
+        <button class="replay-btn" id="btn-replay">↻ もう一度聴く</button>
+      </div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback hidden" id="feedback">
+        <img id="fb-img" alt="">
+        <div class="ft">
+          <div class="res" id="fb-res"></div>
+          <div class="ti" id="fb-title"></div>
+          <div class="ar" id="fb-artist"></div>
+          <a id="fb-apple" href="#" target="_blank" rel="noopener" style="display:inline-block;">Apple Musicで開く</a>
+          <a id="fb-rakuten" href="#" target="_blank" rel="nofollow sponsored noopener" style="display:inline-block; margin-left:10px;">📀 CD・Blu-rayを楽天ブックスで探す</a>
+          <div style="font-size:10px; opacity:.65; margin-top:2px;">※楽天アフィリエイトリンク（広告）です</div>
+        </div>
+      </div>
+      <div class="next-row hidden" id="next-row">
+        <button class="btn" id="btn-next">次の問題へ</button>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:10px;">
+      <button class="link-btn" id="btn-quit">やめてモード選択に戻る</button>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="screen-result" class="hidden">
+    <div class="panel">
+      <h2 style="text-align:center;" id="r-mode"></h2>
+      <div class="score-big"><span id="r-score">0</span><span style="font-size:24px; color:var(--muted);"> / <span id="r-total">10</span></span></div>
+      <div class="rank" id="r-rank"></div>
+      <div class="stats" id="r-stats"></div>
+      <div class="share-row">
+        <button class="btn" id="btn-share-x">結果をXに投稿</button>
+      </div>
+      <div class="share-row">
+        <button class="link-btn" id="btn-copy-card">カード画像をコピー</button>
+        <button class="link-btn" id="btn-save-card">カード画像を保存</button>
+        <button class="link-btn" id="btn-open-x">Xを開く</button>
+      </div>
+      <div class="review" id="r-review"></div>
+      <div class="next-row">
+        <button class="btn hidden" id="btn-review">間違えた曲だけもう1回</button>
+        <button class="btn" id="btn-again">もう一度遊ぶ</button>
+        <button class="btn sub" id="btn-home">モード選択に戻る</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 早押し -->
+  <section id="screen-buzz" class="hidden">
+    <div class="panel">
+      <div class="qbar"><span id="buzz-mode"></span><span><b id="buzz-num">1</b> / 10問</span></div>
+      <div class="play-area">
+        <div style="font-size:44px;" id="buzz-stage-icon">🎵</div>
+        <div class="plabel" id="buzz-stage-label">曲が流れます…分かったら早押し！</div>
+        <div class="ptrack"><div class="pfill" id="buzz-pfill"></div></div>
+      </div>
+      <button class="btn" id="buzz-btn" style="font-size:20px; padding:20px;">✋ 早押し！</button>
+      <div class="next-row hidden" id="buzz-answer-row">
+        <div class="note" style="text-align:center; margin-bottom:8px;">止まった！答えを声に出して言ってみて👇</div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button class="btn sub" id="buzz-resume" style="flex:1;">▶ 続きを聴く</button>
+          <button class="btn sub" id="buzz-replay" style="flex:1;">↺ 最初から聴く</button>
+        </div>
+        <button class="btn" id="buzz-reveal">答えを見る</button>
+      </div>
+      <div class="feedback hidden" id="buzz-feedback">
+        <img id="buzz-fb-img" alt="">
+        <div class="ft">
+          <div class="res" id="buzz-fb-res"></div>
+          <div class="ti" id="buzz-fb-title"></div>
+          <div class="ar" id="buzz-fb-artist"></div>
+          <a id="buzz-fb-apple" href="#" target="_blank" rel="noopener">Apple Musicで開く</a>
+          <a id="buzz-fb-rakuten" href="#" target="_blank" rel="nofollow sponsored noopener" style="display:inline-block; margin-left:10px;">📀 CD・Blu-rayを楽天ブックスで探す</a>
+          <div style="font-size:10px; opacity:.65; margin-top:2px;">※楽天アフィリエイトリンク（広告）です</div>
+        </div>
+      </div>
+      <div class="next-row hidden" id="buzz-next-row">
+        <button class="btn" id="buzz-next">次の問題へ</button>
+      </div>
+      <div id="buzz-result" class="hidden">
+        <div class="score-big" style="font-size:32px;">🎉 おつかれさま！</div>
+        <p class="note" style="text-align:center;" id="buzz-end-note"></p>
+        <div class="share-row">
+          <button class="btn" id="buzz-share-x">Xに投稿</button>
+        </div>
+        <div class="next-row">
+          <button class="btn" id="buzz-again">もう一度遊ぶ</button>
+          <button class="btn sub" id="buzz-home2">モード選択に戻る</button>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:10px;">
+      <button class="link-btn" id="buzz-quit">やめてモード選択に戻る</button>
+    </div>
+  </section>
+
+  <footer>
+    <p class="note">非公式のファンメイドクイズです。試聴音源はAppleのプレビューを利用しています。<br>曲の権利は各権利者に帰属します。</p>
+  </footer>
+</div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ===== 設定 ===== */
+const YORUSHIKA_ARTIST_ID = 1250709916;
+const DEFAULT_PUBLIC_URL = 'https://mukudori2026.github.io/yorushika_today_song/meropita.html';
+const QUESTIONS_PER_GAME = 10;
+const PRESET_ARTISTS = ['ヨルシカ','米津玄師','YOASOBI','Aimer','Official髭男dism','Mrs. GREEN APPLE','Ado','Vaundy','King Gnu','back number','あいみょん','星野源','藤井 風','RADWIMPS','BUMP OF CHICKEN','スピッツ','Mr.Children','サザンオールスターズ'];
+const STORAGE_SEC_KEY = 'meropita_play_seconds_v1';
+const STORAGE_SEC_KEY_OLD = 'introquiz_play_seconds_v1';
+const THEME_DATA = {"anison": [{"id": 1538286723, "title": "紅蓮華", "artist": "LiSA", "note": "鬼滅の刃"}, {"id": 1531847485, "title": "炎", "artist": "LiSA", "note": "劇場版 鬼滅の刃 無限列車編"}, {"id": 1594814706, "title": "残響散歌", "artist": "Aimer", "note": "鬼滅の刃 遊郭編"}, {"id": 1594814709, "title": "朝が来る", "artist": "Aimer", "note": "鬼滅の刃 遊郭編"}, {"id": 1679278167, "title": "アイドル", "artist": "YOASOBI", "note": "【推しの子】"}, {"id": 1645308331, "title": "祝福", "artist": "YOASOBI", "note": "機動戦士ガンダム 水星の魔女"}, {"id": 1707001466, "title": "勇者", "artist": "YOASOBI", "note": "葬送のフリーレン"}, {"id": 1628261505, "title": "ミックスナッツ", "artist": "Official髭男dism", "note": "SPY×FAMILY"}, {"id": 1762949825, "title": "SOUVENIR", "artist": "BUMP OF CHICKEN", "note": "SPY×FAMILY"}, {"id": 1809314706, "title": "喜劇", "artist": "星野源", "note": "SPY×FAMILY"}, {"id": 1648272180, "title": "KICK BACK", "artist": "米津玄師", "note": "チェンソーマン"}, {"id": 1229977141, "title": "紅蓮の弓矢", "artist": "Linked Horizon", "note": "進撃の巨人"}, {"id": 1229977150, "title": "心臓を捧げよ!", "artist": "Linked Horizon", "note": "進撃の巨人"}, {"id": 1601391184, "title": "悪魔の子", "artist": "ヒグチアイ", "note": "進撃の巨人 The Final Season"}, {"id": 1542009227, "title": "衝撃", "artist": "安藤裕子", "note": "進撃の巨人 The Final Season"}, {"id": 1537785962, "title": "crossing field", "artist": "LiSA", "note": "ソードアート・オンライン"}, {"id": 1537262317, "title": "INNOCENCE", "artist": "藍井エイル", "note": "ソードアート・オンライン"}, {"id": 1538262584, "title": "シリウス", "artist": "藍井エイル", "note": "キルラキル"}, {"id": 1537788873, "title": "Rising Hope", "artist": "LiSA", "note": "魔法科高校の劣等生"}, {"id": 1537241619, "title": "コネクト", "artist": "ClariS", "note": "魔法少女まどか☆マギカ"}, {"id": 1563450920, "title": "Magia", "artist": "Kalafina", "note": "魔法少女まどか☆マギカ"}, {"id": 1804664579, "title": "only my railgun", "artist": "fripSide", "note": "とある科学の超電磁砲"}, {"id": 1128654728, "title": "シュガーソングとビターステップ", "artist": "UNISON SQUARE GARDEN", "note": "血界戦線"}, {"id": 1536263347, "title": "ブルーバード", "artist": "いきものがかり", "note": "NARUTO -ナルト- 疾風伝"}, {"id": 1538157315, "title": "シルエット", "artist": "KANA-BOON", "note": "NARUTO -ナルト- 疾風伝"}, {"id": 1535617596, "title": "イマジネーション", "artist": "SPYAIR", "note": "ハイキュー!!"}, {"id": 1770907052, "title": "ウィーアー!", "artist": "きただにひろし", "note": "ONE PIECE"}, {"id": 435413360, "title": "CHA-LA HEAD-CHA-LA", "artist": "影山ヒロノブ", "note": "ドラゴンボールZ"}, {"id": 1549545978, "title": "残酷な天使のテーゼ", "artist": "高橋洋子", "note": "新世紀エヴァンゲリオン"}, {"id": 1537920834, "title": "おジャ魔女カーニバル!!", "artist": "MAHO堂", "note": "おジャ魔女どれみ"}, {"id": 963626798, "title": "タッチ", "artist": "岩崎良美", "note": "タッチ"}, {"id": 1824112826, "title": "宇宙戦艦ヤマト", "artist": "ささきいさお & ロイヤル・ナイツ", "note": "宇宙戦艦ヤマト"}, {"id": 1574274118, "title": "銀河鉄道999", "artist": "ゴダイゴ", "note": "銀河鉄道999"}, {"id": 458237797, "title": "マジンガーZ", "artist": "水木一郎", "note": "マジンガーZ"}, {"id": 1536911879, "title": "Believe", "artist": "玉置成実", "note": "機動戦士ガンダムSEED"}, {"id": 1690729243, "title": "あんなに一緒だったのに", "artist": "See-Saw", "note": "機動戦士ガンダムSEED"}, {"id": 1536477758, "title": "DAYBREAK'S BELL", "artist": "L'Arc-en-Ciel", "note": "機動戦士ガンダム00"}, {"id": 1537398812, "title": "儚くも永久のカナシ", "artist": "UVERworld", "note": "機動戦士ガンダム00"}, {"id": 1537434797, "title": "CORE PRIDE", "artist": "UVERworld", "note": "青の祓魔師"}, {"id": 1882220214, "title": "ハレ晴レユカイ", "artist": "平野 綾, 茅原実里 & 後藤邑子", "note": "涼宮ハルヒの憂鬱"}, {"id": 1880589917, "title": "冒険でしょでしょ?", "artist": "平野 綾", "note": "涼宮ハルヒの憂鬱"}, {"id": 1688399963, "title": "水の星へ愛をこめて", "artist": "森口博子", "note": "機動戦士Zガンダム"}, {"id": 1789256319, "title": "嵐の中で輝いて", "artist": "米倉千尋", "note": "機動戦士ガンダム 第08MS小隊"}, {"id": 1717132254, "title": "JUST COMMUNICATION", "artist": "TWO-MIX", "note": "新機動戦記ガンダムW"}, {"id": 1804649699, "title": "緋色の空", "artist": "川田まみ", "note": "灼眼のシャナ"}, {"id": 1673668057, "title": "輪舞-revolution", "artist": "奥井雅美", "note": "少女革命ウテナ"}, {"id": 1456261118, "title": "Hope", "artist": "安室奈美恵", "note": "ONE PIECE"}, {"id": 74963378, "title": "DAN DAN心魅かれてく", "artist": "FIELD OF VIEW", "note": "ドラゴンボールGT"}, {"id": 1537458310, "title": "ピースサイン", "artist": "米津玄師", "note": "僕のヒーローアカデミア"}, {"id": 1536875513, "title": "BEYOND THE TIME", "artist": "TM NETWORK", "note": "機動戦士ガンダム 逆襲のシャア"}, {"id": 1001375151, "title": "ETERNAL WIND", "artist": "森口博子", "note": "機動戦士ガンダムF91"}, {"id": 129251823, "title": "WE GOTTA POWER", "artist": "影山ヒロノブ", "note": "ドラゴンボールZ"}, {"id": 1536309423, "title": "INVOKE", "artist": "T.M.Revolution", "note": "機動戦士ガンダムSEED"}, {"id": 1536225165, "title": "ignited", "artist": "T.M.Revolution", "note": "機動戦士ガンダムSEED DESTINY"}], "drama": [{"id": 1537460612, "title": "Lemon", "artist": "米津玄師", "note": "アンナチュラル"}, {"id": 1537258548, "title": "馬と鹿", "artist": "米津玄師", "note": "ノーサイド・ゲーム"}, {"id": 1538265736, "title": "感電", "artist": "米津玄師", "note": "MIU404"}, {"id": 1156375396, "title": "恋", "artist": "星野源", "note": "逃げるは恥だが役に立つ"}, {"id": 1062215242, "title": "SUN", "artist": "星野源", "note": "心がポキッとね"}, {"id": 1444990839, "title": "アイデア", "artist": "星野源", "note": "半分、青い。"}, {"id": 1479397873, "title": "Pretender", "artist": "Official髭男dism", "note": "コンフィデンスマンJP"}, {"id": 1492963535, "title": "I LOVE...", "artist": "Official髭男dism", "note": "恋はつづくよどこまでも"}, {"id": 1648108988, "title": "Subtitle", "artist": "Official髭男dism", "note": "silent"}, {"id": 1451577755, "title": "クリスマスソング", "artist": "back number", "note": "5→9〜私に恋したお坊さん〜"}, {"id": 1566811795, "title": "怪盗", "artist": "back number", "note": "恋はDeepに"}, {"id": 1648411352, "title": "アイラブユー", "artist": "back number", "note": "舞いあがれ!"}, {"id": 1375007474, "title": "HANABI", "artist": "Mr.Children", "note": "コード・ブルー -ドクターヘリ緊急救命-"}, {"id": 1374992798, "title": "しるし", "artist": "Mr.Children", "note": "14才の母"}, {"id": 1374928853, "title": "Sign", "artist": "Mr.Children", "note": "オレンジデイズ"}, {"id": 1374950946, "title": "Tomorrow never knows", "artist": "Mr.Children", "note": "若者のすべて"}, {"id": 1536353294, "title": "ラブ・ストーリーは突然に", "artist": "小田 和正", "note": "東京ラブストーリー"}, {"id": 298820174, "title": "SAY YES", "artist": "CHAGE and ASKA", "note": "101回目のプロポーズ"}, {"id": 1536002900, "title": "Everything", "artist": "MISIA", "note": "やまとなでしこ"}, {"id": 1558064654, "title": "逢いたくていま", "artist": "MISIA", "note": "JIN-仁-"}, {"id": 1440780922, "title": "キセキ", "artist": "GReeeeN", "note": "ROOKIES"}, {"id": 1536027148, "title": "白日", "artist": "King Gnu", "note": "イノセンス 冤罪弁護士"}, {"id": 1609217181, "title": "カメレオン", "artist": "King Gnu", "note": "ミステリと言う勿れ"}, {"id": 1445055008, "title": "First Love", "artist": "宇多田ヒカル", "note": "魔女の条件"}, {"id": 1444860492, "title": "Can You Keep A Secret?", "artist": "宇多田ヒカル", "note": "HERO"}, {"id": 1538152429, "title": "初恋", "artist": "宇多田ヒカル", "note": "花のち晴れ〜花男 Next Season〜"}, {"id": 1485857408, "title": "Love so sweet", "artist": "嵐", "note": "花より男子2 リターンズ"}, {"id": 1573387359, "title": "Monster", "artist": "嵐", "note": "怪物くん"}, {"id": 1485849661, "title": "truth", "artist": "嵐", "note": "魔王"}, {"id": 1485847849, "title": "Happiness", "artist": "嵐", "note": "山田太郎ものがたり"}, {"id": 1485857187, "title": "Beautiful days", "artist": "嵐", "note": "流星の絆"}, {"id": 347013303, "title": "イチブトゼンブ", "artist": "B'z", "note": "ブザー・ビート〜崖っぷちのヒーロー〜"}, {"id": 1560094045, "title": "今夜月の見える丘に", "artist": "B'z", "note": "ビューティフルライフ"}, {"id": 1561088371, "title": "OCEAN", "artist": "B'z", "note": "海猿"}, {"id": 1653993349, "title": "空と君のあいだに", "artist": "中島みゆき", "note": "家なき子"}, {"id": 1436022512, "title": "春よ、来い", "artist": "松任谷由実", "note": "春よ、来い"}, {"id": 1436012544, "title": "真夏の夜の夢", "artist": "松任谷由実", "note": "誰にも言えない"}, {"id": 1001887118, "title": "SEASONS", "artist": "浜崎あゆみ", "note": "天気予報の恋人"}, {"id": 1440793964, "title": "かたちあるもの", "artist": "柴咲コウ", "note": "世界の中心で、愛をさけぶ"}, {"id": 1440793969, "title": "影", "artist": "柴咲コウ", "note": "白夜行"}, {"id": 1857511332, "title": "粉雪", "artist": "レミオロメン", "note": "1リットルの涙"}, {"id": 1536100668, "title": "瞳をとじて", "artist": "平井 堅", "note": "世界の中心で、愛をさけぶ"}, {"id": 1536147148, "title": "POP STAR", "artist": "平井 堅", "note": "危険なアネキ"}, {"id": 279691859, "title": "愛をこめて花束を", "artist": "Superfly", "note": "エジソンの母"}, {"id": 283971236, "title": "おかえり", "artist": "絢香", "note": "絶対彼氏〜完全無欠の恋人ロボット〜"}, {"id": 941531934, "title": "にじいろ", "artist": "絢香", "note": "花子とアン"}, {"id": 1536261286, "title": "ありがとう", "artist": "いきものがかり", "note": "ゲゲゲの女房"}, {"id": 1746256096, "title": "シンデレラガール", "artist": "King & Prince", "note": "花のち晴れ〜花男 Next Season〜"}, {"id": 1746256578, "title": "ツキヨミ", "artist": "King & Prince", "note": "クロサギ"}, {"id": 6765698293, "title": "彩り", "artist": "King & Prince", "note": "夕暮れに、手をつなぐ"}, {"id": 1777047771, "title": "The Answer", "artist": "なにわ男子", "note": "金田一少年の事件簿"}, {"id": 1479021791, "title": "TOKYO GIRL", "artist": "Perfume", "note": "東京タラレバ娘"}, {"id": 1465083687, "title": "スパイス", "artist": "Perfume", "note": "専業主婦探偵〜私はシャドウ"}, {"id": 1440863470, "title": "空も飛べるはず", "artist": "スピッツ", "note": "白線流し"}, {"id": 1810399790, "title": "愛されるより 愛したい", "artist": "KinKi Kids", "note": "ぼくらの勇気 未満都市"}, {"id": 1880605767, "title": "Keep the faith", "artist": "KAT-TUN", "note": "有閑倶楽部"}, {"id": 1804003453, "title": "Everybody Go", "artist": "Kis-My-Ft2", "note": "美男ですね"}, {"id": 1528933815, "title": "この夜を止めてよ", "artist": "JUJU", "note": "ギルティ 悪魔と契約した女"}, {"id": 1152194352, "title": "ふたつの唇", "artist": "EXILE", "note": "東京DOGS"}, {"id": 820248910, "title": "366日", "artist": "HY", "note": "赤い糸"}, {"id": 949272145, "title": "涙のキッス", "artist": "サザンオールスターズ", "note": "ずっとあなたが好きだった"}, {"id": 260632823, "title": "TRUE LOVE", "artist": "藤井フミヤ", "note": "あすなろ白書"}, {"id": 1758081139, "title": "初心LOVE", "artist": "なにわ男子", "note": "消えた初恋"}, {"id": 1534588175, "title": "LA・LA・LA LOVE SONG", "artist": "久保田利伸", "note": "ロングバケーション"}]};
+
+/* ===== ユーティリティ ===== */
+const $ = (id) => document.getElementById(id);
+function normStr(s){ return String(s || '').replace(/[\s　・/／\-−―~〜（）()「」『』\[\]!]/g,'').toLowerCase(); }
+function baseTitle(raw){
+  const t = String(raw || '').split(/\s-\s|\s\(|\(|〜|~/)[0];
+  return t.trim();
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+let toastTimer = null;
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+let jsonpCounter = 0;
+function fetchJSONP(url){
+  return new Promise((resolve, reject) => {
+    const cb = '__iq_cb_' + (++jsonpCounter);
+    const sep = url.includes('?') ? '&' : '?';
+    const script = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); reject(new Error('JSONP timeout')); }, 20000);
+    function cleanup(){
+      clearTimeout(timer);
+      try{ delete window[cb]; }catch(_){ window[cb] = undefined; }
+      if(script.parentNode) script.parentNode.removeChild(script);
+    }
+    window[cb] = (data) => { cleanup(); resolve(data); };
+    script.onerror = () => { cleanup(); reject(new Error('JSONP load error')); };
+    script.src = url + sep + 'callback=' + cb;
+    document.head.appendChild(script);
+  });
+}
+async function fetchJSON(url){
+  let lastErr = null;
+  for(let attempt = 0; attempt < 2; attempt++){
+    try{
+      const r = await fetch(url);
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    }catch(e){
+      lastErr = e;
+      if(attempt === 0) await new Promise(res => setTimeout(res, 800));
+    }
+  }
+  if(url.includes('itunes.apple.com')){
+    try{ return await fetchJSONP(url); }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error('fetch failed');
+}
+const RAKUTEN_AFFILIATE_ID = '198ae249.d72747b7.198ae24a.701b6f0d';
+function rakutenSearchUrl(query){
+  const target = 'https://books.rakuten.co.jp/search/?g=002&sitem=' + encodeURIComponent(query);
+  return 'https://hb.afl.rakuten.co.jp/ichiba/' + RAKUTEN_AFFILIATE_ID + '/?pc=' + encodeURIComponent(target) + '&link_type=text';
+}
+function publicUrl(){
+  if(location.protocol === 'http:' || location.protocol === 'https:'){
+    return location.href.split('#')[0];
+  }
+  return DEFAULT_PUBLIC_URL;
+}
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+/* ===== 曲プール構築 ===== */
+function toSong(r, note){
+  return {
+    id: r.trackId,
+    title: baseTitle(r.trackName),
+    rawTitle: r.trackName,
+    artist: r.artistName,
+    artwork: r.artworkUrl100 ? r.artworkUrl100.replace('100x100bb', '200x200bb') : '',
+    preview: r.previewUrl,
+    appleUrl: r.trackViewUrl || '',
+    collection: r.collectionName || '',
+    year: r.releaseDate ? parseInt(String(r.releaseDate).slice(0, 4), 10) || 0 : 0,
+    note: note || ''
+  };
+}
+function dedupeSongs(list){
+  const byKey = new Map();
+  for(const s of list){
+    if(!s.preview || !s.title) continue;
+    const key = normStr(s.title);
+    const cur = byKey.get(key);
+    if(!cur || s.rawTitle.length < cur.rawTitle.length) byKey.set(key, s);
+  }
+  return Array.from(byKey.values());
+}
+async function loadYorushikaPool(){
+  const data = await fetchJSON('https://itunes.apple.com/lookup?id=' + YORUSHIKA_ARTIST_ID + '&country=JP&entity=song&limit=200');
+  const songs = data.results.filter(r => r.wrapperType === 'track' && r.kind === 'song').map(r => toSong(r));
+  return dedupeSongs(songs);
+}
+function isOwnSong(song, nq){
+  const a = normStr(song.artist);
+  return a !== '' && nq !== '' && (a.includes(nq) || nq.includes(a));
+}
+async function findArtistId(name){
+  const s = await fetchJSON('https://itunes.apple.com/search?term=' + encodeURIComponent(name) + '&media=music&entity=musicArtist&country=JP&limit=5');
+  const nq = normStr(name);
+  const hit = (s.results || []).find(r => normStr(r.artistName) === nq);
+  return hit ? hit.artistId : null;
+}
+async function songsByArtistId(id, nq){
+  const data = await fetchJSON('https://itunes.apple.com/lookup?id=' + id + '&country=JP&entity=song&limit=200');
+  return dedupeSongs(data.results.filter(r => r.wrapperType === 'track').map(r => toSong(r)).filter(s => isOwnSong(s, nq)));
+}
+async function resolveArtistName(name){
+  // 表記ゆれ・略称を、iTunes上の正式名に寄せる（例：アジカン→Asian Kung-Fu Generation）
+  try{
+    const s = await fetchJSON('https://itunes.apple.com/search?term=' + encodeURIComponent(name) + '&media=music&entity=musicArtist&country=JP&limit=5');
+    const nq = normStr(name);
+    const exact = (s.results || []).find(r => normStr(r.artistName) === nq);
+    if(exact) return exact.artistName;
+    if(s.results && s.results.length) return s.results[0].artistName;
+  }catch(e){ }
+  return null;
+}
+async function loadArtistPool(name){
+  const nq = normStr(name);
+  // 第1手段：アーティストID経由の取得。本人の曲だけが返るので混ざらない
+  try{
+    const id = await findArtistId(name);
+    if(id){
+      const songs = await songsByArtistId(id, nq);
+      if(songs.length >= 10) return songs;
+    }
+  }catch(e){ /* 第2手段へ */ }
+  // 第2手段：検索経由。ただし本人の曲だけに厳密に絞る（混ざった結果は使わない）
+  const q = encodeURIComponent(name);
+  const data = await fetchJSON('https://itunes.apple.com/search?term=' + q + '&media=music&entity=song&attribute=artistTerm&country=JP&limit=200');
+  const strict = dedupeSongs(data.results.map(r => toSong(r)).filter(s => isOwnSong(s, nq)));
+  if(strict.length >= 10) return strict;
+  // 第3手段：表記ゆれ・略称の名寄せ。検索の最上位アーティストの正式名で取り直す
+  try{
+    const canon = await resolveArtistName(name);
+    if(canon && normStr(canon) !== nq){
+      const id2 = await findArtistId(canon);
+      if(id2){
+        const songs2 = await songsByArtistId(id2, normStr(canon));
+        if(songs2.length >= 10) return songs2;
+        if(songs2.length > strict.length) return songs2;
+      }
+    }
+  }catch(e){ }
+  return strict;
+}
+const fullPoolCache = {};
+async function loadFullArtistPool(name){
+  if(fullPoolCache[name]) return fullPoolCache[name];
+  let songs = [];
+  try{
+    let artistId = (name === 'ヨルシカ') ? YORUSHIKA_ARTIST_ID : null;
+    if(!artistId){
+      const s = await fetchJSON('https://itunes.apple.com/search?term=' + encodeURIComponent(name) + '&media=music&entity=musicArtist&country=JP&limit=5');
+      const nq = normStr(name);
+      const hit = (s.results || []).find(r => normStr(r.artistName) === nq) || (s.results || [])[0];
+      if(hit) artistId = hit.artistId;
+    }
+    if(!artistId) throw new Error('no artist');
+    const alb = await fetchJSON('https://itunes.apple.com/lookup?id=' + artistId + '&country=JP&entity=album&limit=200');
+    const colIds = alb.results.filter(r => r.wrapperType === 'collection').map(r => r.collectionId);
+    if(!colIds.length) throw new Error('no albums');
+    const all = [];
+    for(let i = 0; i < colIds.length; i += 10){
+      const batch = colIds.slice(i, i + 10);
+      const datas = await Promise.all(batch.map(id => fetchJSON('https://itunes.apple.com/lookup?id=' + id + '&country=JP&entity=song').catch(() => null)));
+      for(const d of datas){
+        if(!d) continue;
+        for(const r of d.results){ if(r.wrapperType === 'track' && r.kind === 'song') all.push(toSong(r)); }
+      }
+      if(dedupeSongs(all).length >= 160) break;
+    }
+    songs = dedupeSongs(all);
+  }catch(e){ songs = []; }
+  if(songs.length < 10){
+    try{ songs = (name === 'ヨルシカ') ? await loadYorushikaPool() : await loadArtistPool(name); }catch(e){ songs = []; }
+  }
+  songs.sort((a, b) => (isSingleSong(b) ? 1 : 0) - (isSingleSong(a) ? 1 : 0));
+  songs = songs.slice(0, 100);
+  fullPoolCache[name] = songs;
+  return songs;
+}
+async function loadRandomPool(){
+  try{
+    const feed = await fetchJSON('https://rss.marketingtools.apple.com/api/v2/jp/music/most-played/100/songs.json');
+    const ids = feed.feed.results.map(x => x.id).join(',');
+    const data = await fetchJSON('https://itunes.apple.com/lookup?id=' + ids + '&country=JP');
+    const songs = data.results.filter(r => r.wrapperType === 'track' && r.kind === 'song').map(r => toSong(r));
+    const pool = dedupeSongs(songs);
+    if(pool.length >= 10) return pool;
+    throw new Error('too few');
+  }catch(e){
+    const picks = shuffle(PRESET_ARTISTS).slice(0, 3);
+    let all = [];
+    for(const p of picks){
+      try{ all = all.concat(await loadArtistPool(p)); }catch(_){ /* 次の候補へ */ }
+    }
+    return dedupeSongs(all);
+  }
+}
+async function loadThemePool(key){
+  const entries = THEME_DATA[key] || [];
+  const noteById = new Map(entries.map(e => [e.id, e.note]));
+  const ids = entries.map(e => e.id).join(',');
+  const data = await fetchJSON('https://itunes.apple.com/lookup?id=' + ids + '&country=JP');
+  const songs = data.results.filter(r => r.wrapperType === 'track' && r.kind === 'song')
+    .map(r => toSong(r, noteById.get(r.trackId) || ''));
+  return dedupeSongs(songs);
+}
+
+/* ===== ゲーム進行 ===== */
+let playSeconds = 3;
+let difficulty = 'hard';
+function storageGet(newKey, oldKey){
+  try{
+    let v = localStorage.getItem(newKey);
+    if(v == null && oldKey){
+      v = localStorage.getItem(oldKey);
+      if(v != null){ localStorage.setItem(newKey, v); localStorage.removeItem(oldKey); }
+    }
+    return v;
+  }catch(_){ return null; }
+}
+try{
+  const d = storageGet('meropita_difficulty_v1', 'introquiz_difficulty_v1');
+  if(d === 'easy' || d === 'hard' || d === 'tokoton') difficulty = d;
+}catch(_){ }
+function isSingleSong(s){
+  return / - (Single|EP)$/.test(s.collection || '');
+}
+const DIFFICULTY_MODES = ['yorushika', 'artist', 'random'];
+try{
+  const saved = parseInt(storageGet(STORAGE_SEC_KEY, STORAGE_SEC_KEY_OLD) || '', 10);
+  if([1,3,5,30].includes(saved)) playSeconds = saved;
+}catch(_){ /* 保存できない環境では既定値 */ }
+
+let pool = [];
+let game = null; // {modeLabel, modeKey, questions:[{song, choices}], idx, score, totalAnswerSec, results:[]}
+const audio = new Audio();
+audio.preload = 'auto';
+let playTimer = null;
+let progressTimer = null;
+
+function showScreen(name){
+  for(const n of ['home','quiz','result','buzz']){
+    $('screen-' + n).classList.toggle('hidden', n !== name);
+  }
+  window.scrollTo({top: 0});
+}
+function setLoading(on, msg){
+  const el = $('home-loading');
+  el.textContent = msg || '曲を読み込んでいます…';
+  el.classList.toggle('hidden', !on);
+  document.querySelectorAll('#screen-home button').forEach(b => { b.disabled = on; });
+}
+
+function seededShuffle(arr, rnd){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(rnd() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+// 祝日リストは2026・2027年分（内閣府公表分）。2028年以降に使うときは、内閣府の公表後にここへ追記すること
+const DAILY_HOLIDAYS = new Set([
+  '2026-01-01','2026-01-12','2026-02-11','2026-02-23','2026-03-20','2026-04-29','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23','2026-10-12','2026-11-03','2026-11-23',
+  '2027-01-01','2027-01-11','2027-02-11','2027-02-23','2027-03-21','2027-03-22','2027-04-29','2027-05-03','2027-05-04','2027-05-05','2027-07-19','2027-08-11','2027-09-20','2027-09-23','2027-10-11','2027-11-03','2027-11-23'
+]);
+function isDailyFreeDay(d){
+  const day = d.getDay();
+  if(day === 0 || day === 6) return true;
+  const s = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return DAILY_HOLIDAYS.has(s);
+}
+const DAILY_THEME_DAYS = { 3: { key: 'drama', label: '🎬 ドラマ主題歌' }, 5: { key: 'anison', label: '📺 アニソン' } };
+async function startDailyChallenge(name){
+  if(/[,、，]/.test(name)){ toast('今日の挑戦はアーティスト1組だけだよ'); return; }
+  const isY = name === 'ヨルシカ';
+  await startGame(isY ? 'yorushika' : 'artist', '🗓 今日の挑戦：' + name, isY ? loadYorushikaPool : () => loadArtistPool(name), { daily: true, artistName: name, dailyName: name, seedKey: name, suddenDeath: !isDailyFreeDay(new Date()) });
+}
+function startThemeDaily(){
+  const t = DAILY_THEME_DAYS[new Date().getDay()];
+  if(!t) return;
+  startGame(t.key, '🗓 今日の挑戦：' + t.label, () => loadThemePool(t.key), { daily: true, artistName: '', dailyName: t.label, seedKey: 'theme:' + t.key, suddenDeath: !isDailyFreeDay(new Date()) });
+}
+async function startGame(modeKey, modeLabel, loader, opts){
+  opts = opts || {};
+  setLoading(true);
+  try{
+    pool = await loader();
+  }catch(e){
+    setLoading(false);
+    toast('曲の読み込みに失敗しました。通信環境を確認してもう一度どうぞ');
+    return;
+  }
+  setLoading(false);
+  let diffLabel = '';
+  let total = QUESTIONS_PER_GAME;
+  let effSec = playSeconds;
+  if(opts.daily){
+    diffLabel = 'ハード';
+    total = QUESTIONS_PER_GAME;
+    effSec = 5;
+  }else if(DIFFICULTY_MODES.includes(modeKey)){
+    if(difficulty === 'easy'){
+      const singles = pool.filter(isSingleSong);
+      if(singles.length < QUESTIONS_PER_GAME){
+        toast('イージー（シングルのみ）では曲数が足りません（' + singles.length + '曲）。ハードで試してね');
+        return;
+      }
+      pool = singles;
+      diffLabel = 'イージー';
+    }else if(difficulty === 'tokoton' && (modeKey === 'yorushika' || modeKey === 'artist')){
+      setLoading(true, 'アルバム曲も読み込み中…（曲数が多いアーティストは少し時間がかかります）');
+      try{
+        if(selectedArtists.length > 1){
+          const lists = await Promise.all(selectedArtists.map(n => loadFullArtistPool(n).catch(() => [])));
+          let all = [];
+          for(const l of lists) all = all.concat(l);
+          const merged = dedupeSongs(all);
+          merged.sort((a, b) => (isSingleSong(b) ? 1 : 0) - (isSingleSong(a) ? 1 : 0));
+          if(merged.length >= QUESTIONS_PER_GAME) pool = merged.slice(0, 100);
+        }else{
+          const plainName = modeLabel.replace('🌙 ', '').replace('🎤 ', '');
+          const full = await loadFullArtistPool(plainName);
+          if(full && full.length >= QUESTIONS_PER_GAME) pool = full;
+        }
+      }catch(e){ /* 既存プールで続行 */ }
+      setLoading(false);
+      total = pool.length;
+      effSec = 3;
+      diffLabel = 'とことん';
+    }else{
+      if(difficulty === 'tokoton') toast('とことんはアーティスト／ヨルシカ専用なので、ハードで開始するね');
+      diffLabel = 'ハード';
+    }
+  }
+  if(!pool || pool.length < QUESTIONS_PER_GAME){
+    toast('曲が' + QUESTIONS_PER_GAME + '曲以上見つかりませんでした（' + (pool ? pool.length : 0) + '曲）');
+    return;
+  }
+  let questions;
+  if(opts.daily){
+    // 日付＋アーティスト名のシードで決定的に選ぶ（プールをタイトル順に並べ替えてから振るので、その日は全員同じ10問・同じ選択肢になる）
+    const sorted = pool.slice().sort((a, b) => {
+      const ka = normStr(a.title), kb = normStr(b.title);
+      if(ka !== kb) return ka < kb ? -1 : 1;
+      const ca = normStr(a.collection || ''), cb = normStr(b.collection || '');
+      return ca < cb ? -1 : (ca > cb ? 1 : 0);
+    });
+    const rnd = seededRandom(todayStr() + '|' + (opts.seedKey || opts.artistName));
+    const pickedD = seededShuffle(sorted, rnd).slice(0, total);
+    questions = pickedD.map(song => {
+      const others = seededShuffle(sorted.filter(s => normStr(s.title) !== normStr(song.title)), rnd).slice(0, 3);
+      return { song, choices: seededShuffle([song].concat(others), rnd) };
+    });
+  }else{
+    const picked = shuffle(pool).slice(0, total);
+    questions = picked.map(song => {
+      const others = shuffle(pool.filter(s => normStr(s.title) !== normStr(song.title))).slice(0, 3);
+      return { song, choices: shuffle([song].concat(others)) };
+    });
+  }
+  game = { modeKey, modeLabel, loader, diffLabel, total, playSec: effSec, questions, idx: 0, score: 0, totalAnswerSec: 0, results: [], questionStartedAt: 0, tokoton: diffLabel === 'とことん', poolKey: modeKey + '|' + modeLabel, over: false, poolSongs: pool, daily: !!opts.daily, artistName: opts.artistName || '', noReplay: !!opts.daily, playedThisQ: false, dailyName: opts.dailyName || opts.artistName || '', suddenDeath: !!opts.suddenDeath, artistTagName: opts.daily ? '' : (((modeKey === 'artist' || modeKey === 'yorushika') && selectedArtists.length) ? selectedArtists[0] : '') };
+  $('q-total').textContent = total;
+  resultCardCache = null;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function stopPlayback(){
+  clearTimeout(playTimer);
+  clearInterval(progressTimer);
+  try{ audio.pause(); audio.currentTime = 0; }catch(_){ }
+  $('pfill').style.width = '0%';
+}
+function playCurrent(){
+  if(!game) return;
+  if(game.noReplay && game.playedThisQ){ toast('今日の挑戦はリピート不可です'); return; }
+  game.playedThisQ = true;
+  const q = game.questions[game.idx];
+  stopPlayback();
+  audio.src = q.song.preview;
+  audio.currentTime = 0;
+  const p = audio.play();
+  if(p && p.catch) p.catch(() => toast('再生できませんでした'));
+  $('btn-play').textContent = '♪';
+  const sec = game.playSec;
+  $('plabel').textContent = '再生中…（' + (sec >= 30 ? '最大30秒' : sec + '秒') + '）';
+  const started = Date.now();
+  progressTimer = setInterval(() => {
+    const el = (Date.now() - started) / 1000;
+    const pct = Math.min(100, (el / sec) * 100);
+    $('pfill').style.width = pct + '%';
+    if(el >= sec) stopPlaybackUi();
+  }, 100);
+  if(sec < 30){
+    playTimer = setTimeout(stopPlaybackUi, sec * 1000);
+  }else{
+    playTimer = setTimeout(stopPlaybackUi, 30000);
+  }
+}
+function stopPlaybackUi(){
+  clearTimeout(playTimer);
+  clearInterval(progressTimer);
+  try{ audio.pause(); }catch(_){ }
+  $('btn-play').textContent = '▶';
+  $('plabel').textContent = 'もう一度聴くときは ↻ を押してね';
+}
+
+function renderQuestion(){
+  const q = game.questions[game.idx];
+  stopPlayback();
+  $('q-mode').textContent = game.modeLabel;
+  $('q-num').textContent = game.idx + 1;
+  $('q-score').textContent = game.score;
+  $('btn-play').textContent = '▶';
+  $('plabel').textContent = '▶を押すと試聴が流れます';
+  game.playedThisQ = false;
+  const rb = $('btn-replay');
+  if(rb) rb.disabled = !!game.noReplay;
+  $('feedback').classList.add('hidden');
+  $('next-row').classList.add('hidden');
+  const box = $('choices');
+  box.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.innerHTML = '';
+    b.appendChild(document.createTextNode(c.title));
+    const sm = document.createElement('small');
+    sm.textContent = c.artist;
+    b.appendChild(sm);
+    b.addEventListener('click', () => answer(i));
+    box.appendChild(b);
+  });
+  game.questionStartedAt = Date.now();
+}
+
+function answer(i){
+  const q = game.questions[game.idx];
+  const chosen = q.choices[i];
+  const correct = normStr(chosen.title) === normStr(q.song.title);
+  stopPlayback();
+  game.totalAnswerSec += (Date.now() - game.questionStartedAt) / 1000;
+  if(correct) game.score++;
+  game.results.push({ song: q.song, correct });
+  $('q-score').textContent = game.score;
+  document.querySelectorAll('#choices .choice').forEach((b, bi) => {
+    b.disabled = true;
+    if(normStr(q.choices[bi].title) === normStr(q.song.title)) b.classList.add('correct');
+    else if(bi === i) b.classList.add('wrong');
+  });
+  const fb = $('feedback');
+  fb.classList.remove('hidden');
+  $('fb-img').src = q.song.artwork || '';
+  $('fb-res').textContent = correct ? '⭕ 正解！' : '❌ 残念…';
+  $('fb-res').className = 'res ' + (correct ? 'ok' : 'ng');
+  $('fb-title').textContent = '「' + q.song.title + '」';
+  $('fb-artist').textContent = q.song.artist + (q.song.note ? '（' + q.song.note + '）' : '');
+  const al = $('fb-apple');
+  if(q.song.appleUrl){ al.href = q.song.appleUrl; al.style.display = ''; }
+  else al.style.display = 'none';
+  $('fb-rakuten').href = rakutenSearchUrl(q.song.artist + ' CD');
+  $('fb-rakuten').style.display = (game.tokoton || game.daily) ? 'none' : 'inline-block';
+  $('btn-next').textContent = game.idx + 1 >= game.total ? '結果を見る' : '次の問題へ';
+  if((game.tokoton || game.suddenDeath) && !correct){
+    game.over = true;
+    $('fb-res').textContent = game.tokoton ? '❌ ハズレ…とことん終了！' : '❌ ハズレ…サドンデス終了！';
+    $('btn-next').textContent = '結果を見る';
+  }
+  $('next-row').classList.remove('hidden');
+}
+
+function rankRatio(r){
+  if(r >= 0.95) return '👑 全曲マスター！';
+  if(r >= 0.8) return '🏆 すごい！ほぼ完璧';
+  if(r >= 0.6) return '🎉 なかなかの耳';
+  if(r >= 0.4) return '🙂 まだまだ伸びる';
+  if(r >= 0.2) return '🌱 これからこれから';
+  return '💪 リベンジしよう';
+}
+function fmtTime(sec){
+  const m = Math.floor(sec / 60);
+  const s = sec - m * 60;
+  return m + ':' + s.toFixed(1).padStart(4, '0');
+}
+function tokotonRank(streak){
+  if(streak >= 100) return '🏆 神の領域！';
+  if(streak >= 50) return '🏆 神の耳！';
+  if(streak >= 30) return '🎧 プロ級の耳';
+  if(streak >= 20) return '🎵 かなりの音楽通！';
+  if(streak >= 10) return '🙂 なかなかの耳';
+  if(streak >= 5) return '🌱 まずまずの滑り出し';
+  return '💪 リベンジしよう';
+}
+function updateTokotonBest(){
+  let store = {};
+  try{ store = JSON.parse(localStorage.getItem('meropita_tokoton_best_v1') || '{}'); }catch(_){ store = {}; }
+  const prev = store[game.poolKey] || null;
+  const cur = { streak: game.score, time: Math.round(game.totalAnswerSec * 10) / 10, cleared: game.score >= game.total, date: todayStr() };
+  let isNew = false;
+  if(!prev) isNew = true;
+  else if(cur.cleared && !prev.cleared) isNew = true;
+  else if(cur.cleared === prev.cleared && cur.streak > prev.streak) isNew = true;
+  else if(cur.cleared === prev.cleared && cur.streak === prev.streak && cur.time < prev.time) isNew = true;
+  if(isNew){
+    store[game.poolKey] = cur;
+    try{ localStorage.setItem('meropita_tokoton_best_v1', JSON.stringify(store)); }catch(_){ }
+    return { streak: cur.streak, time: cur.time, cleared: cur.cleared, isNew: true };
+  }
+  return { streak: prev.streak, time: prev.time, cleared: prev.cleared, isNew: false };
+}
+function rankText(score){
+  if(score >= 10) return '👑 メロピタマスター！全問正解';
+  if(score >= 8) return '🎧 耳がプロ級です';
+  if(score >= 6) return '🎵 かなりの音楽通！';
+  if(score >= 4) return '🌱 あと少しで覚えられそう';
+  return '🌙 これからたくさん聴こう';
+}
+
+function bumpDailyStreak(){
+  let st = {};
+  try{ st = JSON.parse(localStorage.getItem('meropita_daily_streak_v1') || '{}'); }catch(_){ st = {}; }
+  const today = todayStr();
+  if(st.last === today) return st.count || 1;
+  const y = new Date();
+  y.setDate(y.getDate() - 1);
+  const yStr = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
+  st.count = (st.last === yStr) ? (st.count || 0) + 1 : 1;
+  st.last = today;
+  try{ localStorage.setItem('meropita_daily_streak_v1', JSON.stringify(st)); }catch(_){ }
+  return st.count;
+}
+function dailyStreakCount(){
+  try{
+    const st = JSON.parse(localStorage.getItem('meropita_daily_streak_v1') || '{}');
+    return st.last === todayStr() ? (st.count || 0) : 0;
+  }catch(_){ return 0; }
+}
+function startReviewGame(missedSongs){
+  if(!game || !missedSongs || !missedSongs.length) return;
+  const prev = game;
+  let pool = (prev.poolSongs && prev.poolSongs.length >= 4) ? prev.poolSongs : missedSongs.slice();
+  if(pool.length < 4){
+    const extra = prev.questions.map(q => q.song).filter(s => !pool.some(p => normStr(p.title) === normStr(s.title)));
+    pool = pool.concat(extra);
+  }
+  const questions = shuffle(missedSongs.slice()).map(song => {
+    const others = shuffle(pool.filter(s => normStr(s.title) !== normStr(song.title))).slice(0, 3);
+    return { song, choices: shuffle([song].concat(others)) };
+  });
+  game = { modeKey: 'review', modeLabel: prev.modeLabel.replace(/（復習）$/, '') + '（復習）', loader: prev.loader, diffLabel: '', total: questions.length, playSec: prev.playSec, questions, idx: 0, score: 0, totalAnswerSec: 0, results: [], questionStartedAt: 0, tokoton: false, poolKey: prev.poolKey, over: false, poolSongs: pool, reviewSongs: missedSongs, daily: false, artistName: '', dailyName: '', suddenDeath: false, artistTagName: prev.artistTagName || '', noReplay: false, playedThisQ: false };
+  $('q-total').textContent = game.total;
+  resultCardCache = null;
+  showScreen('quiz');
+  renderQuestion();
+}
+function dailyStore(){
+  try{ return JSON.parse(localStorage.getItem('meropita_daily_v1') || '{}'); }catch(_){ return {}; }
+}
+function refreshDailyPanel(){
+  const dateEl = $('daily-date');
+  if(!dateEl) return;
+  const d = new Date();
+  const streak = dailyStreakCount();
+  dateEl.textContent = (d.getMonth() + 1) + '/' + d.getDate() + '（' + ['日','月','火','水','木','金','土'][d.getDay()] + '）の挑戦' + (streak >= 2 ? ' ・🔥' + streak + '日連続挑戦中' : '');
+  const store = dailyStore();
+  document.querySelectorAll('#daily-chips .chip').forEach(c => {
+    const rec = store[todayStr() + '|' + c.dataset.name];
+    c.textContent = c.dataset.name + (rec ? ' ✓' + rec.score : '');
+  });
+  const entries = [];
+  for(const k of Object.keys(store)){
+    if(!k.startsWith(todayStr() + '|')) continue;
+    const parts = k.split('|');
+    entries.push(parts[1] + (parts[2] === 'sd' ? '（サドンデス）' : '') + ' ' + store[k].score + '/10');
+  }
+  $('daily-done').textContent = entries.length ? (isDailyFreeDay(d) ? '今日の記録（ベスト）：' : '今日の記録（初回のみ）：') + entries.join(' ・ ') : '';
+  const t = DAILY_THEME_DAYS[d.getDay()];
+  const trow = $('daily-theme-row');
+  if(trow){
+    if(t){ trow.classList.remove('hidden'); $('daily-theme-btn').textContent = '🎁 今日の特別ルール：' + t.label + 'の日！全員同じ10曲に挑戦'; }
+    else trow.classList.add('hidden');
+  }
+  const histEl = $('daily-history');
+  if(histEl){
+    const lines = [];
+    for(let i = 1; i <= 6; i++){
+      const dt = new Date();
+      dt.setDate(dt.getDate() - i);
+      const ds = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+      const ents = [];
+      for(const k of Object.keys(store)){
+        if(!k.startsWith(ds + '|')) continue;
+        const parts = k.split('|');
+        ents.push(parts[1] + (parts[2] === 'sd' ? '（SD）' : '') + ' ' + store[k].score + '/10');
+      }
+      if(ents.length) lines.push((dt.getMonth() + 1) + '/' + dt.getDate() + '：' + ents.join(' ・ '));
+    }
+    histEl.textContent = lines.length ? '過去の挑戦：' + lines.join(' ／ ') : '';
+  }
+  const ruleEl = $('daily-rule');
+  if(ruleEl){
+    ruleEl.textContent = isDailyFreeDay(d)
+      ? '今日のルール：何度でも挑戦OK（記録は今日のベスト）'
+      : '今日のルール：サドンデス（1問ミスで終了／記録は初回のみ）';
+  }
+}
+function showResult(){
+  stopPlayback();
+  $('r-mode').textContent = game.modeLabel + '（' + (game.diffLabel ? game.diffLabel + '・' : '') + '再生' + (game.playSec >= 30 ? '30秒' : game.playSec + '秒') + '）';
+  $('r-total').textContent = game.total;
+  $('r-score').textContent = game.score;
+  const avg = game.results.length ? (game.totalAnswerSec / game.results.length) : 0;
+  if(game.tokoton){
+    const cleared = game.score >= game.total;
+    const best = updateTokotonBest();
+    $('r-rank').textContent = cleared ? '👑 全曲制覇！とことんマスター' : tokotonRank(game.score);
+    $('r-stats').textContent = 'Totalタイム ' + fmtTime(game.totalAnswerSec) + ' ／ 平均回答 ' + avg.toFixed(1) + '秒 ／ ベスト ' + best.streak + '曲・' + fmtTime(best.time) + (best.isNew ? '（ベスト更新🎉）' : '');
+  }else{
+    if(game.suddenDeath && game.over){
+      $('r-rank').textContent = game.score === 0 ? '💥 1問目で終了（サドンデス）' : '💥 ' + game.score + '問連続正解で終了（サドンデス）';
+    }else{
+      $('r-rank').textContent = game.total === 10 ? rankText(game.score) : rankRatio(game.score / game.total);
+    }
+    $('r-stats').textContent = '平均回答時間 ' + avg.toFixed(1) + '秒' + (game.daily ? ' ／ 今日の挑戦の記録に保存しました' : '');
+  }
+  const rv = $('r-review');
+  rv.innerHTML = '';
+  game.results.forEach((r, i) => {
+    const div = document.createElement('div');
+    const mark = document.createElement('span');
+    mark.className = r.correct ? 'ok' : 'ng';
+    mark.textContent = (r.correct ? '⭕' : '❌') + ' Q' + (i + 1) + ' ';
+    div.appendChild(mark);
+    div.appendChild(document.createTextNode(r.song.title + ' ― ' + r.song.artist + (r.song.note ? '（' + r.song.note + '）' : '')));
+    rv.appendChild(div);
+  });
+  if(game.daily){
+    const store = dailyStore();
+    const hadToday = Object.keys(store).some(k => k.startsWith(todayStr() + '|'));
+    const k = todayStr() + '|' + game.dailyName + (game.suddenDeath ? '|sd' : '');
+    const curRec = { score: game.score, time: Math.round(game.totalAnswerSec * 10) / 10 };
+    const prevRec = store[k];
+    const freeDay = isDailyFreeDay(new Date());
+    if(!prevRec || (freeDay && (curRec.score > prevRec.score || (curRec.score === prevRec.score && curRec.time < prevRec.time)))){
+      store[k] = curRec;
+      try{ localStorage.setItem('meropita_daily_v1', JSON.stringify(store)); }catch(_){ }
+    }
+    if(!hadToday) bumpDailyStreak();
+    refreshDailyPanel();
+  }
+  const missedSongs = game.results.filter(r => !r.correct).map(r => r.song);
+  $('btn-review').classList.toggle('hidden', !(missedSongs.length > 0 && !game.daily && !game.tokoton && !game.suddenDeath));
+  $('btn-again').textContent = game.modeKey === 'review' ? 'もう1回復習する' : 'もう一度遊ぶ';
+  showScreen('result');
+  generateResultCardBlob().catch(() => { }); // 投稿時の待ち時間をなくすため事前生成
+}
+
+/* ===== 結果カード画像 ===== */
+let resultCardCache = null;
+function seededRandom(seedText){
+  let h = 2166136261;
+  for(let i = 0; i < seedText.length; i++){
+    h ^= seedText.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return function(){
+    h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+    return ((h >>> 0) % 10000) / 10000;
+  };
+}
+async function generateResultCardBlob(){
+  if(resultCardCache) return resultCardCache;
+  const W = 1200, H = 630;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#141b3d');
+  grad.addColorStop(1, '#0b1026');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+  const rnd = seededRandom(todayStr() + '|' + game.modeLabel + '|' + game.score);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  for(let i = 0; i < 110; i++){
+    const x = rnd() * W, y = rnd() * H, r = rnd() * 1.8 + 0.4;
+    ctx.globalAlpha = 0.25 + rnd() * 0.6;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#e8c877'; ctx.lineWidth = 3; ctx.strokeRect(24, 24, W - 48, H - 48);
+  ctx.strokeStyle = 'rgba(207,214,238,0.5)'; ctx.lineWidth = 1; ctx.strokeRect(36, 36, W - 72, H - 72);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#e8c877';
+  ctx.font = '700 44px sans-serif';
+  ctx.fillText('🎵 メロピタ！', W / 2, 120);
+  ctx.fillStyle = '#eef0fb';
+  ctx.font = '400 34px sans-serif';
+  ctx.fillText(game.modeLabel, W / 2, 185);
+  ctx.fillStyle = '#e8c877';
+  if(game.tokoton){
+    ctx.font = '800 118px sans-serif';
+    ctx.fillText(game.score + ' 曲連続正解', W / 2, 380);
+  }else{
+    ctx.font = '800 170px sans-serif';
+    ctx.fillText(game.score + ' / ' + game.total, W / 2, 380);
+  }
+  ctx.fillStyle = '#eef0fb';
+  ctx.font = '700 40px sans-serif';
+  ctx.fillText(game.tokoton ? (game.score >= game.total ? '👑 全曲制覇！とことんマスター' : tokotonRank(game.score)) : (game.total === 10 ? rankText(game.score) : rankRatio(game.score / game.total)), W / 2, 460);
+  ctx.fillStyle = '#9aa3c7';
+  ctx.font = '400 28px sans-serif';
+  const wk = ['日','月','火','水','木','金','土'][new Date().getDay()];
+  ctx.fillText(todayStr().replace(/-/g, '/') + '（' + wk + '）・再生' + (game.playSec >= 30 ? '30秒' : game.playSec + '秒') + 'モード' + (game.tokoton ? '・Totalタイム ' + fmtTime(game.totalAnswerSec) : ''), W / 2, 525);
+  ctx.fillStyle = '#e8c877';
+  ctx.font = '400 26px sans-serif';
+  ctx.fillText('あなたも聴いて当ててみよう', W / 2, 575);
+  const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+  if(!blob) throw new Error('card generation failed');
+  resultCardCache = blob;
+  return blob;
+}
+
+/* ===== X共有 ===== */
+function xWeightedLen(s){
+  let n = 0;
+  for(const ch of s) n += (ch.codePointAt(0) > 0xFF ? 2 : 1);
+  return n;
+}
+function artistHashtag(){
+  if(!game) return '';
+  let plain = game.artistName || game.artistTagName || '';
+  if(!plain && (game.modeKey === 'artist' || game.modeKey === 'yorushika')) plain = game.modeLabel.replace('🌙 ', '').replace('🎤 ', '');
+  if(!plain) return '';
+  const tag = plain.replace(/[\s　・＆&'’"”.,、!！?？:：;；\/／\\|｜()（）「」【】<>＜＞+＋=＝*＊#＃@＠~〜^＾$＄%％-]/g, '');
+  return tag ? ' #' + tag : '';
+}
+function buildShareText(){
+  if(game.daily){
+    const d = new Date();
+    const streak = dailyStreakCount();
+    let td = '🗓メロピタ！今日の挑戦【' + game.dailyName + '】' + game.score + '/' + game.total + ' 正解！（' + (d.getMonth() + 1) + '/' + d.getDate() + '・ハード・5秒・リピート不可' + (game.suddenDeath ? '・サドンデス' : '') + '）\n' + rankText(game.score) + (streak >= 2 ? '（🔥' + streak + '日連続挑戦中）' : '') + '\n#メロピタ #今日の挑戦';
+    const tagD = artistHashtag();
+    if(tagD && xWeightedLen(td + tagD) <= 255) td += tagD;
+    return td;
+  }
+  if(game.tokoton){
+    const cleared = game.score >= game.total;
+    let t = '🎵メロピタ！【' + game.modeLabel + '】とことんモードで ' + game.score + '曲連続正解！（Totalタイム ' + fmtTime(game.totalAnswerSec) + '／全' + game.total + '曲）\n' + (cleared ? '👑 全曲制覇！とことんマスター' : tokotonRank(game.score)) + '\n#メロピタ';
+    const tagT = artistHashtag();
+    if(tagT && xWeightedLen(t + tagT) <= 255) t += tagT;
+    return t;
+  }
+  let text = '🎵メロピタ！【' + game.modeLabel + '】で ' + game.score + '/' + game.total + ' 正解！（' + (game.diffLabel ? game.diffLabel + '・' : '') + '再生' + (game.playSec >= 30 ? '30秒' : game.playSec + '秒') + '）\n' + (game.total === 10 ? rankText(game.score) : rankRatio(game.score / game.total)) + '\n#メロピタ';
+  const tagN = artistHashtag();
+  if(tagN && xWeightedLen(text + tagN) <= 255) text += tagN;
+  return text;
+}
+function xIntentUrl(){
+  return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(buildShareText()) + '&url=' + encodeURIComponent(publicUrl());
+}
+async function shareToX(){
+  const text = buildShareText();
+  const url = publicUrl();
+  // ファイル共有が使える環境かどうかを、ダミーファイルで先に判定する
+  let canFileShare = false;
+  try{
+    const dummy = new File([new Blob(['x'], { type: 'image/png' })], 't.png', { type: 'image/png' });
+    canFileShare = !!(navigator.canShare && navigator.canShare({ files: [dummy] }));
+  }catch(_){ canFileShare = false; }
+  if(!canFileShare){
+    // PCなど：ポップアップブロックを避けるため、タップ直後にXの投稿画面を
+    // 先に開いてから、カード画像をクリップボードにコピーする。
+    window.open(xIntentUrl(), '_blank', 'noopener');
+    let copied = false;
+    try{
+      const blob = await generateResultCardBlob();
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      copied = true;
+    }catch(_){ }
+    toast(copied
+      ? 'カード画像をコピーしました。Xの投稿画面で貼り付け（Ctrl+V）してね'
+      : 'Xの投稿画面を開きました。画像は「カード画像を保存」から添付できます');
+    return;
+  }
+  // スマホなど：共有シートから画像つきで投稿する
+  let blob = null;
+  try{ blob = await generateResultCardBlob(); }catch(_){ blob = null; }
+  if(blob){
+    try{
+      const file = new File([blob], 'meropita-result-' + todayStr() + '.png', { type: 'image/png' });
+      await navigator.share({ files: [file], text: text + '\n' + url });
+      return;
+    }catch(e){
+      if(e && e.name === 'AbortError') return;
+    }
+  }
+  window.open(xIntentUrl(), '_blank', 'noopener');
+  toast('Xの投稿画面を開きました。画像は「カード画像を保存」から添付できます');
+}
+async function copyCardImage(){
+  try{
+    const blob = await generateResultCardBlob();
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    toast('カード画像をコピーしました');
+  }catch(_){
+    toast('このブラウザでは画像コピーが使えません。「カード画像を保存」をどうぞ');
+  }
+}
+async function saveCardImage(){
+  try{
+    const blob = await generateResultCardBlob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'meropita-result-' + todayStr() + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('カード画像を保存しました');
+  }catch(_){
+    toast('画像の生成に失敗しました');
+  }
+}
+
+/* ===== 遊び方の選択（選んでからスタート） ===== */
+let selectedPlay = { modeKey: 'random', modeLabel: '🎲 おまかせランダム', loader: null };
+let selectedArtists = [];
+function artistLabel(names){
+  if(names.length <= 2) return '🎤 ' + names.join('・');
+  return '🎤 ' + names.slice(0, 2).join('・') + ' 他' + (names.length - 2) + '組';
+}
+async function loadMultiArtistPool(names){
+  const lists = await Promise.all(names.map(n => (n === 'ヨルシカ' ? loadYorushikaPool() : loadArtistPool(n)).catch(() => [])));
+  let all = [];
+  for(const l of lists) all = all.concat(l);
+  return dedupeSongs(all);
+}
+function selectArtists(names){
+  selectedArtists = names.slice();
+  if(!names.length){ setSelectedPlay('random', '🎲 おまかせランダム', loadRandomPool); return; }
+  const single = names.length === 1;
+  const key = single && names[0] === 'ヨルシカ' ? 'yorushika' : 'artist';
+  const label = single && names[0] === 'ヨルシカ' ? '🌙 ヨルシカ' : artistLabel(names);
+  const loader = single ? (names[0] === 'ヨルシカ' ? loadYorushikaPool : () => loadArtistPool(names[0])) : () => loadMultiArtistPool(names.slice());
+  setSelectedPlay(key, label, loader, names.join(','));
+}
+function toggleArtist(name){
+  const i = selectedArtists.indexOf(name);
+  if(i >= 0) selectedArtists.splice(i, 1); else selectedArtists.push(name);
+  selectArtists(selectedArtists);
+}
+function setFreeplayOpen(open){
+  document.querySelectorAll('.fp-panel').forEach(p => p.classList.toggle('hidden', !open));
+  const st = $('freeplay-state');
+  if(st) st.textContent = open ? '▼ 開いています（タップで閉じる）' : '▶ 閉じています（タップで開く）';
+  try{ localStorage.setItem('meropita_freeplay_open_v1', open ? '1' : '0'); }catch(_){ }
+}
+function updateSelectedSummary(){
+  const lbl = $('selected-label');
+  if(!lbl) return;
+  const diffName = { easy: 'イージー', hard: 'ハード', tokoton: 'とことん' }[difficulty] || 'ハード';
+  const sec = playSeconds >= 30 ? '30秒' : playSeconds + '秒';
+  let head;
+  if(selectedPlay.modeKey && DIFFICULTY_MODES.includes(selectedPlay.modeKey)){
+    head = difficulty === 'tokoton' ? 'とことん・3秒固定' : diffName + '・' + sec;
+  }else{
+    head = sec;
+  }
+  lbl.textContent = '選択中：' + head + '・' + selectedPlay.modeLabel + '　→ この内容でスタートできます';
+}
+function refreshArtistChips(){
+  document.querySelectorAll('#preset-chips .chip').forEach(c => c.classList.toggle('sel', selectedArtists.includes(c.textContent)));
+}
+function setSelectedPlay(modeKey, modeLabel, loader, saveName){
+  selectedPlay = { modeKey, modeLabel, loader };
+  try{
+    localStorage.setItem('meropita_selected_v1', JSON.stringify({ modeKey, label: modeLabel, name: saveName || '' }));
+  }catch(_){ }
+  updateSelectedSummary();
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('sel', b.dataset.mode === modeKey));
+  refreshArtistChips();
+}
+function startArtist(name){
+  toggleArtist(name);
+}
+function restoreSelected(){
+  let saved = null;
+  try{ saved = JSON.parse(storageGet('meropita_selected_v1', 'introquiz_selected_v1') || 'null'); }catch(_){ }
+  selectedArtists = [];
+  if(saved && saved.modeKey === 'yorushika'){
+    selectArtists(['ヨルシカ']);
+  }else if(saved && saved.modeKey === 'artist' && saved.name){
+    selectArtists(saved.name.split(',').map(s => s.trim()).filter(Boolean));
+  }else if(saved && saved.modeKey === 'anison'){
+    setSelectedPlay('anison', '📺 アニソン', () => loadThemePool('anison'));
+  }else if(saved && saved.modeKey === 'drama'){
+    setSelectedPlay('drama', '🎬 ドラマ主題歌', () => loadThemePool('drama'));
+  }else{
+    setSelectedPlay('random', '🎲 おまかせランダム', loadRandomPool);
+  }
+}
+
+
+/* ===== みんなで早押しモード ===== */
+const DECADE_ARTISTS = {
+  d1990: ['Mr.Children','スピッツ',"B'z",'DREAMS COME TRUE','GLAY',"L'Arc〜en〜Ciel",'宇多田ヒカル','ZARD','大黒摩季','JUDY AND MARY','サザンオールスターズ','TRF','globe','THE YELLOW MONKEY'],
+  d2000: ['宇多田ヒカル','浜崎あゆみ','Mr.Children','ポルノグラフィティ','ケツメイシ','コブクロ','ORANGE RANGE','GReeeeN','いきものがかり','BUMP OF CHICKEN','嵐','aiko','ゆず','EXILE'],
+  d2010: ['AKB48','嵐','西野カナ','back number','SEKAI NO OWARI','星野源','米津玄師','RADWIMPS','ONE OK ROCK','三代目 J SOUL BROTHERS','あいみょん','Official髭男dism','乃木坂46','欅坂46'],
+  d2020: ['YOASOBI','Ado','Official髭男dism','King Gnu','藤井 風','Mrs. GREEN APPLE','Vaundy','米津玄師','あいみょん','Creepy Nuts','Snow Man','緑黄色社会','tuki.','BE:FIRST']
+};
+const BUZZ_POOLS = {
+  mix:   { label: '🌈 年代ミックス' },
+  d1990: { label: '🕺 1990年代ヒット' },
+  d2000: { label: '💿 2000年代ヒット' },
+  d2010: { label: '📱 2010年代ヒット' },
+  d2020: { label: '🎧 2020年代ヒット' }
+};
+const decadeCache = {};
+async function loadDecadePool(key){
+  if(decadeCache[key]) return decadeCache[key];
+  if(key === 'mix'){
+    const parts = await Promise.all(['d1990','d2000','d2010','d2020'].map(k => loadDecadePool(k)));
+    const seen = new Set();
+    const all = [];
+    for(const part of parts){
+      for(const s of part){
+        const k = normStr(s.title) + '|' + normStr(s.artist);
+        if(seen.has(k)) continue;
+        seen.add(k);
+        all.push(s);
+      }
+    }
+    decadeCache[key] = all;
+    return all;
+  }
+  const from = parseInt(key.slice(1), 10);
+  const to = from + 9;
+  const lists = await Promise.all(DECADE_ARTISTS[key].map(async name => {
+    try{ return await loadArtistPool(name); }catch(e){ return []; }
+  }));
+  const seen = new Set();
+  let songs = [];
+  for(const list of lists){
+    for(const s of list){
+      if(!s.year || s.year < from || s.year > to) continue;
+      const k = normStr(s.title);
+      if(seen.has(k)) continue;
+      seen.add(k);
+      songs.push(s);
+    }
+  }
+  songs.sort((a, b) => (isSingleSong(b) ? 1 : 0) - (isSingleSong(a) ? 1 : 0));
+  songs = songs.slice(0, 120);
+  decadeCache[key] = songs;
+  return songs;
+}
+const BUZZ_MAX_SEC = 30;
+let buzzPoolKey = 'mix';
+let buzz = null;
+let buzzTimer = null;
+let buzzProgress = null;
+
+function buzzStopTimers(){
+  clearTimeout(buzzTimer);
+  clearInterval(buzzProgress);
+}
+function buzzStopAudio(){
+  buzzStopTimers();
+  try{ audio.pause(); }catch(_){ }
+}
+async function startBuzz(){
+  setLoading(true);
+  let p = null;
+  try{ p = await loadDecadePool(buzzPoolKey); }catch(e){ p = null; }
+  setLoading(false);
+  if(!p || p.length < QUESTIONS_PER_GAME){
+    toast('曲の読み込みに失敗しました');
+    return;
+  }
+  buzz = { poolLabel: BUZZ_POOLS[buzzPoolKey].label, questions: shuffle(p).slice(0, QUESTIONS_PER_GAME), idx: 0, phase: 'playing', buzzAtSec: 0, startedAt: 0 };
+  showScreen('buzz');
+  $('buzz-result').classList.add('hidden');
+  buzzRenderQuestion();
+}
+function buzzRenderQuestion(){
+  const q = buzz.questions[buzz.idx];
+  buzz.phase = 'playing';
+  buzzStopAudio();
+  $('buzz-mode').textContent = buzz.poolLabel;
+  $('buzz-num').textContent = buzz.idx + 1;
+  $('buzz-stage-icon').textContent = '🎵';
+  $('buzz-stage-label').textContent = '曲が流れます…分かったら早押し！';
+  $('buzz-pfill').style.width = '0%';
+  $('buzz-btn').classList.remove('hidden');
+  $('buzz-answer-row').classList.add('hidden');
+  $('buzz-feedback').classList.add('hidden');
+  $('buzz-next-row').classList.add('hidden');
+  buzz.buzzAtSec = 0;
+  buzz.endedEarly = false;
+  audio.src = q.preview;
+  audio.currentTime = 0;
+  buzzPlay();
+}
+function buzzPlay(){
+  const pr = audio.play();
+  if(pr && pr.catch) pr.catch(() => { $('buzz-stage-label').textContent = '再生できませんでした'; });
+  buzzProgress = setInterval(() => {
+    const el = audio.currentTime || 0;
+    $('buzz-pfill').style.width = Math.min(100, (el / BUZZ_MAX_SEC) * 100) + '%';
+    if(el >= BUZZ_MAX_SEC) buzzReveal(true);
+  }, 100);
+  buzzTimer = setTimeout(() => buzzReveal(true), Math.max(0, (BUZZ_MAX_SEC - (audio.currentTime || 0)) * 1000));
+}
+function onBuzzResume(){
+  if(!buzz || buzz.phase !== 'stopped') return;
+  buzz.phase = 'playing';
+  $('buzz-stage-icon').textContent = '🎵';
+  $('buzz-stage-label').textContent = '続きを再生中…分かったら早押し！';
+  $('buzz-answer-row').classList.add('hidden');
+  $('buzz-btn').classList.remove('hidden');
+  buzzPlay();
+}
+function onBuzzReplay(){
+  if(!buzz || buzz.phase !== 'stopped') return;
+  buzz.phase = 'playing';
+  buzz.buzzAtSec = 0;
+  audio.currentTime = 0;
+  $('buzz-stage-icon').textContent = '🎵';
+  $('buzz-stage-label').textContent = '最初から再生中…分かったら早押し！';
+  $('buzz-answer-row').classList.add('hidden');
+  $('buzz-btn').classList.remove('hidden');
+  buzzPlay();
+}
+function onBuzzStop(){
+  if(!buzz || buzz.phase !== 'playing') return;
+  buzz.phase = 'stopped';
+  buzz.buzzAtSec = audio.currentTime || 0;
+  buzzStopAudio();
+  $('buzz-pfill').style.width = Math.min(100, (buzz.buzzAtSec / BUZZ_MAX_SEC) * 100) + '%';
+  $('buzz-stage-icon').textContent = '✋';
+  $('buzz-stage-label').textContent = buzz.buzzAtSec.toFixed(1) + '秒でストップ！';
+  $('buzz-btn').classList.add('hidden');
+  $('buzz-answer-row').classList.remove('hidden');
+}
+function buzzReveal(auto){
+  if(!buzz || buzz.phase === 'reveal') return;
+  buzz.phase = 'reveal';
+  buzzStopAudio();
+  $('buzz-btn').classList.add('hidden');
+  $('buzz-answer-row').classList.add('hidden');
+  const q = buzz.questions[buzz.idx];
+  const fb = $('buzz-feedback');
+  fb.classList.remove('hidden');
+  $('buzz-fb-img').src = q.artwork || '';
+  const res = $('buzz-fb-res');
+  res.textContent = auto ? (buzz.endedEarly ? '⌛ 曲が終わりました…正解はこちら' : '⌛ 30秒経過…正解はこちら') : '🎵 正解はこちら（当たった？）';
+  res.className = 'res ok';
+  $('buzz-fb-title').textContent = '「' + q.title + '」';
+  $('buzz-fb-artist').textContent = q.artist + (q.year ? '（' + q.year + '年）' : '');
+  const al = $('buzz-fb-apple');
+  if(q.appleUrl){ al.href = q.appleUrl; al.style.display = ''; } else al.style.display = 'none';
+  $('buzz-fb-rakuten').href = rakutenSearchUrl(q.artist + ' CD');
+  $('buzz-stage-icon').textContent = '🎵';
+  $('buzz-stage-label').textContent = '答え合わせ！';
+  $('buzz-next').textContent = buzz.idx + 1 >= QUESTIONS_PER_GAME ? 'おわる' : '次の問題へ';
+  $('buzz-next-row').classList.remove('hidden');
+}
+function buzzShowResult(){
+  buzzStopAudio();
+  try{ audio.currentTime = 0; }catch(_){ }
+  $('buzz-feedback').classList.add('hidden');
+  $('buzz-next-row').classList.add('hidden');
+  $('buzz-btn').classList.add('hidden');
+  $('buzz-answer-row').classList.add('hidden');
+  $('buzz-end-note').textContent = buzz.poolLabel + 'で10問遊びました';
+  $('buzz-result').classList.remove('hidden');
+  $('buzz-stage-icon').textContent = '🏁';
+  $('buzz-stage-label').textContent = 'おつかれさま！';
+}
+function buzzShareText(){
+  return '🎵メロピタ！ みんなで早押し【' + buzz.poolLabel + '】で遊んだよ！\n#メロピタ';
+}
+
+
+/* ===== 時刻で変わる空グラデーション ===== */
+const SKY_KEYS = [[0,'#141b38','#232c52'],[4,'#1d2447','#333d6b'],[5,'#4a4470','#a86a8a'],[6,'#c96f7b','#f2b879'],[7,'#e8a56b','#f7dfae'],[8,'#a9c6ea','#e9f1fa'],[12,'#7fb0e6','#dff0fb'],[15,'#86aede','#e6ecd9'],[16.5,'#8ba3d9','#f2ddae'],[17.5,'#dd7e63','#f7bd7f'],[18.5,'#6d5a94','#d97b8f'],[19.5,'#2c3560','#4c4478'],[21,'#171f42','#28335e'],[24,'#141b38','#232c52']];
+function skyHex(c){ return [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)]; }
+function skyMix(a, b, t){ return Math.round(a + (b - a) * t); }
+function skyGradient(){
+  const n = new Date();
+  const h = n.getHours() + n.getMinutes() / 60;
+  let i = 0;
+  while(i < SKY_KEYS.length - 2 && h >= SKY_KEYS[i + 1][0]) i++;
+  const k1 = SKY_KEYS[i], k2 = SKY_KEYS[i + 1];
+  const t = (h - k1[0]) / (k2[0] - k1[0]);
+  const T = skyHex(k1[1]), B = skyHex(k1[2]), T2 = skyHex(k2[1]), B2 = skyHex(k2[2]);
+  const top = [skyMix(T[0],T2[0],t), skyMix(T[1],T2[1],t), skyMix(T[2],T2[2],t)];
+  const bot = [skyMix(B[0],B2[0],t), skyMix(B[1],B2[1],t), skyMix(B[2],B2[2],t)];
+  const lum = 0.299 * bot[0] + 0.587 * bot[1] + 0.114 * bot[2];
+  return { css: 'linear-gradient(180deg, rgb(' + top.join(',') + '), rgb(' + bot.join(',') + '))', day: lum > 140 };
+}
+function applySky(){
+  const g = skyGradient();
+  document.body.style.background = g.css;
+  document.body.style.backgroundAttachment = 'fixed';
+  document.body.classList.toggle('sky-day', g.day);
+}
+applySky();
+setInterval(applySky, 60000);
+
+/* ===== 初期化 ===== */
+function initSecondsSeg(){
+  const seg = $('seconds-seg');
+  seg.querySelectorAll('button').forEach(b => {
+    b.classList.toggle('on', parseInt(b.dataset.sec, 10) === playSeconds);
+    b.addEventListener('click', () => {
+      playSeconds = parseInt(b.dataset.sec, 10);
+      updateSelectedSummary();
+      try{ localStorage.setItem(STORAGE_SEC_KEY, String(playSeconds)); }catch(_){ }
+      seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    });
+  });
+}
+function initDifficultySeg(){
+  const seg = $('difficulty-seg');
+  seg.querySelectorAll('button').forEach(b => {
+    b.classList.toggle('on', b.dataset.diff === difficulty);
+    b.addEventListener('click', () => {
+      difficulty = b.dataset.diff;
+      updateSelectedSummary();
+      try{ localStorage.setItem('meropita_difficulty_v1', difficulty); }catch(_){ }
+      seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    });
+  });
+}
+function initBuzzControls(){
+  document.querySelectorAll('#buzz-pool-chips .chip').forEach(b => {
+    b.addEventListener('click', () => {
+      buzzPoolKey = b.dataset.bpool;
+      $('buzz-pool-label').textContent = '出題：' + BUZZ_POOLS[buzzPoolKey].label;
+      document.querySelectorAll('#buzz-pool-chips .chip').forEach(x => x.style.borderColor = x === b ? 'var(--gold)' : '');
+    });
+  });
+  $('buzz-start').addEventListener('click', startBuzz);
+  $('buzz-btn').addEventListener('click', onBuzzStop);
+  $('buzz-reveal').addEventListener('click', () => buzzReveal(false));
+  $('buzz-resume').addEventListener('click', onBuzzResume);
+  $('buzz-replay').addEventListener('click', onBuzzReplay);
+  $('buzz-next').addEventListener('click', () => {
+    if(!buzz) return;
+    if(buzz.idx + 1 >= QUESTIONS_PER_GAME) buzzShowResult();
+    else { buzz.idx++; buzzRenderQuestion(); }
+  });
+  $('buzz-quit').addEventListener('click', () => { buzzStopAudio(); try{ audio.currentTime = 0; }catch(_){ } buzz = null; showScreen('home'); });
+  $('buzz-home2').addEventListener('click', () => { buzzStopAudio(); try{ audio.currentTime = 0; }catch(_){ } buzz = null; showScreen('home'); });
+  $('buzz-again').addEventListener('click', () => { if(buzz) startBuzz(); });
+  $('buzz-share-x').addEventListener('click', () => {
+    if(!buzz) return;
+    const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(buzzShareText()) + '&url=' + encodeURIComponent(publicUrl());
+    window.open(url, '_blank', 'noopener');
+  });
+}
+function init(){
+  initSecondsSeg();
+  initDifficultySeg();
+  initBuzzControls();
+  const dchips = $('daily-chips');
+  for(const name of PRESET_ARTISTS){
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.dataset.name = name;
+    b.textContent = name;
+    b.addEventListener('click', () => startDailyChallenge(name));
+    dchips.appendChild(b);
+  }
+  const goDailySearch = async () => {
+    const typed = $('daily-artist-input').value.trim();
+    if(!typed){ toast('アーティスト名を入れてね'); return; }
+    if(/[,、，]/.test(typed)){ toast('今日の挑戦はアーティスト1組だけだよ'); return; }
+    setLoading(true, 'アーティストを確認中…');
+    let canon = null;
+    try{ canon = await resolveArtistName(typed); }catch(e){ }
+    setLoading(false);
+    if(canon && canon !== typed) toast('正式名「' + canon + '」で挑戦します');
+    else if(!canon) toast('正式名が確認できませんでした。入力した名前で進みます');
+    startDailyChallenge(canon || typed);
+  };
+  $('daily-artist-go').addEventListener('click', goDailySearch);
+  $('daily-theme-btn').addEventListener('click', startThemeDaily);
+  $('daily-artist-input').addEventListener('keydown', (e) => { if(e.key === 'Enter') goDailySearch(); });
+  refreshDailyPanel();
+  let fpOpenInit = true;
+  try{ fpOpenInit = localStorage.getItem('meropita_freeplay_open_v1') !== '0'; }catch(_){ }
+  setFreeplayOpen(fpOpenInit);
+  $('freeplay-toggle').addEventListener('click', () => {
+    const first = document.querySelector('.fp-panel');
+    setFreeplayOpen(first ? first.classList.contains('hidden') : true);
+  });
+  const chips = $('preset-chips');
+  for(const name of PRESET_ARTISTS){
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = name;
+    b.addEventListener('click', () => startArtist(name));
+    chips.appendChild(b);
+  }
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const m = b.dataset.mode;
+      selectedArtists = [];
+      if(m === 'random') setSelectedPlay('random', '🎲 おまかせランダム', loadRandomPool);
+      else if(m === 'anison') setSelectedPlay('anison', '📺 アニソン', () => loadThemePool('anison'));
+      else if(m === 'drama') setSelectedPlay('drama', '🎬 ドラマ主題歌', () => loadThemePool('drama'));
+    });
+  });
+  const goSearch = async () => {
+    const raw = $('artist-input').value.trim();
+    if(!raw){ toast('アーティスト名を入れてね'); return; }
+    const typed = raw.split(/[,、，]/).map(s => s.trim()).filter(Boolean);
+    if(!typed.length){ toast('アーティスト名を入れてね'); return; }
+    const names = [];
+    const notes = [];
+    const unknown = [];
+    setLoading(true, 'アーティストを確認中…');
+    try{
+      for(const t of typed){
+        const c = await resolveArtistName(t);
+        names.push(c || t);
+        if(c && c !== t) notes.push('「' + t + '」→正式名「' + c + '」');
+        if(!c) unknown.push(t);
+      }
+    }catch(e){ }
+    setLoading(false);
+    selectArtists(names);
+    if(unknown.length) toast('「' + unknown.join('・') + '」は正式名が確認できませんでした。入力した名前で進みます');
+    else toast(notes.length ? notes.join('、') + 'で選択しました' : '「' + names.join('・') + '」を選択しました');
+  };
+  $('artist-go').addEventListener('click', goSearch);
+  $('btn-start-selected').addEventListener('click', () => {
+    if(selectedPlay.loader) startGame(selectedPlay.modeKey, selectedPlay.modeLabel, selectedPlay.loader);
+  });
+  restoreSelected();
+  $('artist-input').addEventListener('keydown', (e) => { if(e.key === 'Enter') goSearch(); });
+  $('btn-play').addEventListener('click', playCurrent);
+  $('btn-replay').addEventListener('click', playCurrent);
+  $('btn-next').addEventListener('click', () => {
+    if(game.over || game.idx + 1 >= game.total) showResult();
+    else { game.idx++; renderQuestion(); }
+  });
+  $('btn-quit').addEventListener('click', () => { stopPlayback(); game = null; showScreen('home'); refreshDailyPanel(); });
+  $('btn-share-x').addEventListener('click', shareToX);
+  $('btn-copy-card').addEventListener('click', copyCardImage);
+  $('btn-save-card').addEventListener('click', saveCardImage);
+  $('btn-open-x').addEventListener('click', () => window.open(xIntentUrl(), '_blank', 'noopener'));
+  $('btn-review').addEventListener('click', () => {
+    if(!game) return;
+    const missed = game.results.filter(r => !r.correct).map(r => r.song);
+    if(missed.length) startReviewGame(missed);
+  });
+  $('btn-again').addEventListener('click', () => {
+    if(!game){ showScreen('home'); return; }
+    if(game.modeKey === 'review'){ startReviewGame(game.reviewSongs); return; }
+    if(game.daily){ if(game.artistName) startDailyChallenge(game.artistName); else startThemeDaily(); return; }
+    startGame(game.modeKey, game.modeLabel, game.loader);
+  });
+  $('btn-home').addEventListener('click', () => { game = null; showScreen('home'); refreshDailyPanel(); });
+  audio.addEventListener('ended', () => {
+    // 音源が制限時間より先に終わった場合の処理を、画面ごとに振り分ける
+    if(buzz && buzz.phase === 'playing'){ buzz.endedEarly = true; buzzReveal(true); return; }
+    stopPlaybackUi();
+  });
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
