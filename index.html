@@ -7,6 +7,19 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ヨルシカもう眠れずに" />
   <meta name="theme-color" content="#080d19" />
+  <meta name="description" content="ヨルシカの今日の1曲を引くファンメイドページ。いつもの曲に、もう一度出会う。引いた曲は試聴・公式歌詞・公式MVへ、そのままXにも投稿できます。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ヨルシカもう眠れずに" />
+  <meta property="og:title" content="ヨルシカもう眠れずに | 今日の1曲" />
+  <meta property="og:description" content="いつもの曲に、もう一度出会う。ヨルシカの今日の1曲を引いて、聴いて、誰かにそっと伝える小さな場所。" />
+  <meta property="og:url" content="https://mukudori2026.github.io/yorushika_today_song/" />
+  <meta property="og:image" content="https://mukudori2026.github.io/yorushika_today_song/ogp.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ヨルシカもう眠れずに | 今日の1曲" />
+  <meta name="twitter:description" content="いつもの曲に、もう一度出会う。ヨルシカの今日の1曲を引いて、聴いて、誰かにそっと伝える小さな場所。" />
+  <meta name="twitter:image" content="https://mukudori2026.github.io/yorushika_today_song/ogp.png" />
   <title>ヨルシカもう眠れずに | ヨルシカ</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -229,6 +242,7 @@
         ヨルシカもう眠れずに
       </h1>
       <p class="font-serif-jp text-[10px] text-[#b9c9df]/75 mt-1 tracking-[0.18em]" id="today-date-label">----年--月--日</p>
+      <p class="font-serif-jp text-[13px] sm:text-sm text-[#dce7f3]/90 mt-1.5 tracking-[0.14em]">いつもの曲に、もう一度出会う。</p>
     </div>
 
     <!-- Main Midnight Card -->
@@ -264,6 +278,7 @@
             </svg>
             <p class="font-voyance text-xs text-[#c6d5e5]/90 tracking-widest relative z-10">ヨルシカもう眠れずに</p>
           </div>
+          <p class="font-serif-jp text-xs text-[#b9c9df]/85 tracking-wider mb-3">今日の曲を引いて、もう一度聴いてみる。</p>
           <button id="btn-draw-song" type="button" class="px-7 py-2.5 rounded-sm bg-gradient-to-b from-[#c6d5e5] to-[#bda268] text-[#080d19] font-serif-jp font-semibold text-sm tracking-widest shadow-lg hover:brightness-105 active:scale-[0.98] transition cursor-pointer">
             今日の曲を引く
           </button>
@@ -289,8 +304,8 @@
           <p id="song-album" class="font-serif-jp text-xs text-[#c6d5e5]/85 tracking-wider mb-2">
             ---
           </p>
-          <p id="lyrics-bookmark-badge" class="hidden font-serif-jp text-xs text-amber-200/90 tracking-wider mb-2">🔖 歌詞の栞が挟まっている</p>
-          <p id="mv-badge" class="hidden font-serif-jp text-xs text-rose-200/90 tracking-wider mb-2">▶ 公式MVがある1曲</p>
+          <p id="lyrics-bookmark-badge" class="hidden font-serif-jp text-xs text-amber-200/90 tracking-wider mb-2">🔖 歌詞の栞が挟まっている <span class="text-[10px] text-amber-200/70">― 公式歌詞ページへのリンク</span></p>
+          <p id="mv-badge" class="hidden font-serif-jp text-xs text-rose-200/90 tracking-wider mb-2">▶ 公式MVがある1曲 <span class="text-[10px] text-rose-200/70">― 公式MVをチェック</span></p>
           <!-- Fixed Bedtime Message -->
           <p id="song-message" class="hidden font-serif-jp text-sm sm:text-base text-[#b9c9df] leading-relaxed mb-3 px-2"></p>
 
@@ -310,6 +325,7 @@
               <span id="mv-btn-label">▶ MVを見る</span>
             </a>
           </div>
+          <p class="font-serif-jp text-[10px] text-[#b9c9df]/70 tracking-wider mt-2">試聴は30秒まで。フルはApple Musicで聴けます。</p>
           <audio id="audio-player" preload="none"></audio>
         </div>
 
@@ -323,34 +339,37 @@
         <span>今日のおすすめの1曲を、誰かにそっと</span>
       </button>
 
-      <div class="sky-text flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-[#b9c9df]/75">
-        <button id="btn-copy-post" type="button" class="hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
+      <div class="sky-text flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] text-[#b9c9df]/80">
+        <button id="btn-copy-post" type="button" class="px-2 py-2 hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
           今日の曲をコピー
         </button>
-        <button id="btn-copy-image" type="button" class="hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
+        <button id="btn-copy-image" type="button" class="px-2 py-2 hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
           画像をコピー
         </button>
-        <button id="btn-save-image" type="button" class="hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
+        <button id="btn-save-image" type="button" class="px-2 py-2 hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
           画像を保存
         </button>
-        <button id="btn-open-x" type="button" class="hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
+        <button id="btn-open-x" type="button" class="px-2 py-2 hover:text-[#c6d5e5] underline underline-offset-4 transition cursor-pointer">
           Xを開く
         </button>
       </div>
-      <p id="pc-share-note" class="sky-text hidden max-w-[340px] text-center text-[11px] leading-relaxed text-[#b9c9df]/80">
+      <p id="pc-share-note" class="sky-text hidden max-w-[340px] text-center text-xs leading-relaxed text-[#b9c9df]/85">
         💻 PCでは、「Xでシェア」を押すと画像がコピーされてXの投稿画面が開きます。投稿欄に貼り付け（Ctrl+V）すると、画像付きで投稿できます。
+      </p>
+      <p id="sp-share-note" class="sky-text hidden max-w-[340px] text-center text-xs leading-relaxed text-[#b9c9df]/85">
+        上のボタンで、XやLINEなどに画像付きで共有できます。
       </p>
     </div>
 
     <!-- 24:00 Reset Countdown -->
     <div class="mt-2 text-center">
-      <p class="sky-text text-[11px] text-[#b9c9df]/70 tracking-wider font-serif-jp">
+      <p class="sky-text text-xs text-[#b9c9df]/80 tracking-wider font-serif-jp">
         毎日0:00に今日の曲が更新 ｜ 次の更新まで <span id="countdown-timer" class="font-mono text-[#c6d5e5]">--:--:--</span>
       </p>
     </div>
   </main>
 
-  <footer class="sky-text w-full max-w-md text-center mt-2 pt-2 border-t border-[#c6d5e5]/15 text-[10px] text-[#b9c9df]/50 leading-relaxed">
+  <footer class="sky-text w-full max-w-md text-center mt-2 pt-2 border-t border-[#c6d5e5]/15 text-[11px] text-[#b9c9df]/65 leading-relaxed">
     楽曲・ジャケット・試聴データ：Apple Music / iTunes 公式データ。歌詞の引用・自動生成は行いません。
   </footer>
 
@@ -367,9 +386,9 @@
           <h3 class="font-serif-jp text-base text-[#c6d5e5] tracking-wider">夜の栞</h3>
           <button id="btn-close-history" type="button" class="text-[#b9c9df] hover:text-white text-lg px-2 cursor-pointer">✕</button>
         </div>
-        <p id="history-lyrics-count" class="text-[11px] text-amber-200/85 mb-1"></p>
-        <p id="history-mv-count" class="text-[11px] text-rose-200/85 mb-1"></p>
-        <p class="text-[10px] text-[#b9c9df]/60 mb-3">🔖 歌詞の栞 ／ ▶ 公式MV ― ✓付き＝読んだ・見た、薄い表示＝まだ開いていない</p>
+        <p id="history-lyrics-count" class="text-xs text-amber-200/85 mb-1"></p>
+        <p id="history-mv-count" class="text-xs text-rose-200/85 mb-1"></p>
+        <p class="text-[11px] text-[#b9c9df]/70 mb-3">🔖 歌詞の栞 ／ ▶ 公式MV ― ✓付き＝読んだ・見た、薄い表示＝まだ開いていない</p>
         <div id="history-list" class="overflow-y-auto space-y-2.5 pr-1 text-left max-h-[55vh]">
           <!-- Populated dynamically -->
         </div>
@@ -838,7 +857,7 @@
       }
 
       // 画像付き共有シートが使える環境かどうか（スマホは概ね対応、PCは非対応が多い）。
-      // 使えない環境でのみ、PC向けの案内文（pc-share-note）を表示する。
+      // 結果に応じて、端末に合った共有の案内文を出し分ける。
       function canShareArtworkFile() {
         try {
           if (!(navigator.share && navigator.canShare && window.File)) return false;
@@ -849,9 +868,21 @@
         }
       }
 
-      function updatePcShareNote() {
-        const note = document.getElementById('pc-share-note');
-        if (note) note.classList.toggle('hidden', canShareArtworkFile());
+      // 共有の案内文は端末に合わせて出し分ける。
+      // 画像付き共有が使えるスマホでは「XやLINEなどに共有できます」、
+      // 使えないスマホでは保存して送る代替手順、PCでは従来のPC向け案内を出す。
+      function updateShareNotes() {
+        const pcNote = document.getElementById('pc-share-note');
+        const spNote = document.getElementById('sp-share-note');
+        const canShare = canShareArtworkFile();
+        const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        if (pcNote) pcNote.classList.toggle('hidden', canShare || coarse);
+        if (spNote) {
+          spNote.classList.toggle('hidden', !coarse);
+          spNote.textContent = canShare
+            ? '上のボタンで、XやLINEなどに画像付きで共有できます。'
+            : '画像付きで共有できないときは、「画像を保存」してからXやLINEで送ってください。';
+        }
       }
 
       function showDrawnView(record) {
@@ -859,7 +890,7 @@
         document.getElementById('state-undrawn').classList.add('hidden');
         document.getElementById('state-drawn').classList.remove('hidden');
         document.getElementById('share-section').classList.remove('hidden');
-        updatePcShareNote();
+        updateShareNotes();
 
         document.getElementById('song-title').textContent = song.trackName;
         document.getElementById('song-album').textContent = song.collectionName;
